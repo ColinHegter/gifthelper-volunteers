@@ -3,7 +3,7 @@
  * Plugin Name:       Gift Helper – Rotary Volunteer Sign-up
  * Plugin URI:        https://www.gifthelper.co.za
  * Description:       Volunteer sign-up page for the Rotary Club of Kloof Christmas Gift Wrapping project (16–24 December 2026). Stores volunteers, emails a thank-you from thankyou@gifthelper.co.za, and lets coordinators edit volunteers, confirm shifts, send confirmation emails and download the list and schedule.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Author:            Rotary Club of Kloof
  * Requires at least: 5.8
  * Requires PHP:      7.4
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GH_VERSION', '1.3.1' );
+define( 'GH_VERSION', '1.3.2' );
 define( 'GH_FILE', __FILE__ );
 define( 'GH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GH_URL', plugin_dir_url( __FILE__ ) );

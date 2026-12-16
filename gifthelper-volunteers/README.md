@@ -63,6 +63,10 @@ Updating from 1.0.x: upload the new zip and choose **Replace current with upload
 
 A date counts as past from 18:00 South African time on that day, whatever the server's time zone is. Past dates disappear from "Shifts that still need you", are greyed out on the sign-up form, and are locked with their saved values on the coordinator Edit screen. Unticking **Confirmed** only cancels shifts still to come. The cut-off is in `is_past()` in `includes/class-gh-config.php`.
 
+## Names in proper case (version 1.3.2)
+
+First and last names are saved in proper case from both the sign-up form and the coordinator Edit screen, however they were typed. The rules are in `proper_name()` in `includes/class-gh-config.php`. Existing records change the next time they are saved.
+
 ## Automatic updates (version 1.3.0 and later)
 
 The plugin updates itself from GitHub releases at https://github.com/ColinHegter/gifthelper-volunteers. Each release is tagged like `v1.3.1` and has an asset named `gifthelper-volunteers.zip` with a top folder `gifthelper-volunteers`. WordPress shows the update on the Plugins page within about 12 hours, or straight away with the **Check for updates** link under the plugin. With **Enable auto-updates** turned on for this plugin, WordPress installs it in the background, keeps it active and keeps all volunteer records.

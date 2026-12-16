@@ -36,6 +36,30 @@ class GH_Config {
 		} ) );
 	}
 
+	/**
+	 * Proper case for names, however they were typed: "JOHN" => "John", "mary-anne o'brien" => "Mary-Anne O'Brien".
+	 * "Mc" names get their second capital, "DeVilliers" or "MacDonald" keep it if typed that way, and "JP" stays "JP".
+	 */
+	public static function proper_name( $name ) {
+		$name = trim( (string) $name );
+		if ( ! function_exists( 'mb_strtolower' ) ) {
+			return ucwords( strtolower( $name ), " -'." );
+		}
+		$out = preg_replace_callback(
+			'/[\p{L}\p{M}]+/u',
+			function ( $m ) {
+				$w = $m[0];
+				if ( preg_match( '/^[B-DF-HJ-NP-TV-XZ]{2,3}$/', $w ) || preg_match( '/^(Mac|De|Du|Le|La|Van|Von|Fitz)\p{Lu}\p{Ll}+$/u', $w ) ) {
+					return $w;
+				}
+				$w = mb_strtoupper( mb_substr( $w, 0, 1, 'UTF-8' ), 'UTF-8' ) . mb_strtolower( mb_substr( $w, 1, null, 'UTF-8' ), 'UTF-8' );
+				return preg_match( '/^Mc\p{Ll}{2,}$/u', $w ) ? 'Mc' . mb_strtoupper( mb_substr( $w, 2, 1, 'UTF-8' ), 'UTF-8' ) . mb_substr( $w, 3, null, 'UTF-8' ) : $w;
+			},
+			$name
+		);
+		return null === $out ? $name : $out;
+	}
+
 	/** Short label ("Wed 16 Dec") or long label ("Wednesday 16 December 2026"). */
 	public static function date_label( $ymd, $long = false ) {
 		$d = DateTimeImmutable::createFromFormat( '!Y-m-d', $ymd );
