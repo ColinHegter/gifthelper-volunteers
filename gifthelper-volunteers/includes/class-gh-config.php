@@ -60,6 +60,19 @@ class GH_Config {
 		return null === $out ? $name : $out;
 	}
 
+	/** Surnames: proper case, with prefixes in small letters when another word follows: "VAN DER MERWE" => "van der Merwe". */
+	public static function proper_surname( $name ) {
+		$name = self::proper_name( $name );
+		$out  = preg_replace_callback(
+			'/(?<![\p{L}\p{M}\'’.])(?:van|von|der|den|de|du|het|ten|ter|te|le|la|da|das|do|dos|di|del|della)(?=\s+[\p{L}\'’])/iu',
+			function ( $m ) {
+				return strtolower( $m[0] );
+			},
+			$name
+		);
+		return null === $out ? $name : $out;
+	}
+
 	/** Short label ("Wed 16 Dec") or long label ("Wednesday 16 December 2026"). */
 	public static function date_label( $ymd, $long = false ) {
 		$d = DateTimeImmutable::createFromFormat( '!Y-m-d', $ymd );

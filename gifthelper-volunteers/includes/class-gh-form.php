@@ -173,7 +173,7 @@ class GH_Form {
 
 		$d = array(
 			'first_name'    => GH_Config::proper_name( self::text( $in, 'first_name', 100 ) ),
-			'last_name'     => GH_Config::proper_name( self::text( $in, 'last_name', 100 ) ),
+			'last_name'     => GH_Config::proper_surname( self::text( $in, 'last_name', 100 ) ),
 			'age_group'     => self::text( $in, 'age_group', 20 ),
 			'gender'        => self::text( $in, 'gender', 20 ),
 			'email'         => sanitize_email( isset( $in['email'] ) ? (string) $in['email'] : '' ),

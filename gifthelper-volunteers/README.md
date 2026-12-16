@@ -65,7 +65,7 @@ A date counts as past from 18:00 South African time on that day, whatever the se
 
 ## Names in proper case (version 1.3.2)
 
-First and last names are saved in proper case from both the sign-up form and the coordinator Edit screen, however they were typed. The rules are in `proper_name()` in `includes/class-gh-config.php`. Existing records change the next time they are saved.
+First and last names are saved in proper case from both the sign-up form and the coordinator Edit screen, however they were typed. Surname prefixes are saved in small letters ("van der Merwe", "du Plessis"). The rules are in `proper_name()` and `proper_surname()` in `includes/class-gh-config.php`. Existing records change the next time they are saved.
 
 ## Automatic updates (version 1.3.0 and later)
 

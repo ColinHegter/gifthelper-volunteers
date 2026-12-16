@@ -197,7 +197,7 @@ class GH_Data {
 
 		$d = array(
 			'first_name'   => GH_Config::proper_name( $text( 'first_name', 100 ) ),
-			'last_name'    => GH_Config::proper_name( $text( 'last_name', 100 ) ),
+			'last_name'    => GH_Config::proper_surname( $text( 'last_name', 100 ) ),
 			'age_group'    => $text( 'age_group', 20 ),
 			'gender'       => $text( 'gender', 20 ),
 			'email'        => sanitize_email( isset( $in['email'] ) ? (string) $in['email'] : '' ),
