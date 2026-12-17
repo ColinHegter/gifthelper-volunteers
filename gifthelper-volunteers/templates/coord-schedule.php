@@ -18,9 +18,14 @@ foreach ( $gh_sched as $gh_cells ) {
 }
 ?>
 <div class="gh-download gh-noprint">
-	<button type="button" class="gh-btn gh-btn--gold" onclick="window.print()">🖨 Print or save as PDF</button>
+	<a class="gh-btn gh-btn--gold" href="<?php echo esc_url( GH_Coordinators::roster_pdf_url() ); ?>">⬇ Download roster (PDF)</a>
+	<p class="gh-muted"><strong>Volunteer roster report:</strong> one A4 page with names only, coloured by how many people each shift has. It includes confirmed volunteers and people who are available but not confirmed yet. <a href="<?php echo esc_url( GH_Coordinators::roster_pdf_url( true ) ); ?>">Download with confirmed volunteers only</a>.</p>
+</div>
+
+<div class="gh-download gh-noprint">
+	<button type="button" class="gh-btn gh-btn--blue" onclick="window.print()">🖨 Print this schedule</button>
 	<a class="gh-btn gh-btn--blue" href="<?php echo esc_url( GH_Coordinators::schedule_export_url() ); ?>">⬇ Download schedule (Excel)</a>
-	<p class="gh-muted">The schedule shows confirmed volunteers and their phone numbers. Share it only with the people running the stand.</p>
+	<p class="gh-muted">The schedule below shows confirmed volunteers and their phone numbers. Share it only with the people running the stand.</p>
 </div>
 
 <div class="gh-print-head">

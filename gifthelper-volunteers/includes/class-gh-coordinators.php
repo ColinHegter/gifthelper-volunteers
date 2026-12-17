@@ -231,6 +231,11 @@ class GH_Coordinators {
 		return wp_nonce_url( add_query_arg( 'action', 'gh_export', admin_url( 'admin-post.php' ) ), 'gh_export' );
 	}
 
+	public static function roster_pdf_url( $confirmed_only = false ) {
+		$args = array( 'action' => 'gh_roster_pdf' ) + ( $confirmed_only ? array( 'confirmed' => 1 ) : array() );
+		return wp_nonce_url( add_query_arg( $args, admin_url( 'admin-post.php' ) ), 'gh_roster_pdf' );
+	}
+
 	public static function schedule_export_url() {
 		return wp_nonce_url( add_query_arg( 'action', 'gh_export_schedule', admin_url( 'admin-post.php' ) ), 'gh_export_schedule' );
 	}

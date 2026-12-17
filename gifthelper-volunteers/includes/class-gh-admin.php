@@ -13,6 +13,7 @@ class GH_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_gh_export', array( __CLASS__, 'export' ) );
 		add_action( 'admin_post_gh_export_schedule', array( __CLASS__, 'export_schedule' ) );
+		add_action( 'admin_post_gh_roster_pdf', array( __CLASS__, 'roster_pdf' ) );
 		add_action( 'admin_post_gh_delete', array( __CLASS__, 'delete_one' ) );
 		add_action( 'admin_post_gh_delete_all', array( __CLASS__, 'delete_all' ) );
 	}
@@ -385,6 +386,20 @@ class GH_Admin {
 		self::guard( 'gh_export_schedule' );
 		$sheet = self::schedule_sheet( GH_Data::schedule() );
 		self::send_sheets( array( $sheet ), 'gifthelper-schedule-' . current_time( 'Y-m-d-Hi' ) );
+	}
+
+	/** Downloads the one-page A4 roster (names only). */
+	public static function roster_pdf() {
+		self::guard( 'gh_roster_pdf' );
+		$confirmed = ! empty( $_GET['confirmed'] ); // phpcs:ignore WordPress.Security.NonceVerification -- checked in guard().
+		$pdf       = GH_Roster_PDF::build( GH_Roster_PDF::names( GH_Data::schedule(), $confirmed ), GH_Config::get( 'venue' ), $confirmed );
+		$now       = new DateTimeImmutable( 'now', new DateTimeZone( 'Africa/Johannesburg' ) );
+		nocache_headers();
+		header( 'Content-Type: application/pdf' );
+		header( 'Content-Disposition: attachment; filename="GiftHelper_A4_Roster_' . ( $confirmed ? 'Confirmed_' : '' ) . $now->format( 'Y-m-d-Hi' ) . '.pdf"' );
+		header( 'Content-Length: ' . strlen( $pdf ) );
+		echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput -- binary PDF.
+		exit;
 	}
 
 	public static function export() {

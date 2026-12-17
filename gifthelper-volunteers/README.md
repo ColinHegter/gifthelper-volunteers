@@ -63,6 +63,10 @@ Updating from 1.0.x: upload the new zip and choose **Replace current with upload
 
 A date counts as past from 18:00 South African time on that day, whatever the server's time zone is. Past dates disappear from "Shifts that still need you", are greyed out on the sign-up form, and are locked with their saved values on the coordinator Edit screen. Unticking **Confirmed** only cancels shifts still to come. The cut-off is in `is_past()` in `includes/class-gh-config.php`.
 
+## Volunteer roster report (version 1.4.0)
+
+Coordinator area → **Schedule** → **Download roster (PDF)**: one A4 page with names only, by date and shift, coloured by how many people each shift has (0–1, 2–3, 4+). It lists confirmed volunteers first, then people who are available but not confirmed yet. There is also a confirmed-only version. The layout is in `includes/class-gh-roster-pdf.php`; the fonts in `assets/fonts` are a cut-down DejaVu Sans (licence included).
+
 ## Names in proper case (version 1.3.2)
 
 First and last names are saved in proper case from both the sign-up form and the coordinator Edit screen, however they were typed. Surname prefixes are saved in small letters ("van der Merwe", "du Plessis"). The rules are in `proper_name()` and `proper_surname()` in `includes/class-gh-config.php`. Existing records change the next time they are saved.
