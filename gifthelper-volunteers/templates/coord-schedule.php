@@ -22,6 +22,29 @@ foreach ( $gh_sched as $gh_cells ) {
 	<p class="gh-muted"><strong>Volunteer roster report:</strong> one A4 page with names only, coloured by how many people each shift has. It includes confirmed volunteers and people who are available but not confirmed yet. <a href="<?php echo esc_url( GH_Coordinators::roster_pdf_url( true ) ); ?>">Download with confirmed volunteers only</a>.</p>
 </div>
 
+<div class="gh-download gh-publink gh-noprint">
+	<h3 class="gh-coord__h">Share the roster on WhatsApp</h3>
+	<p class="gh-muted">Anyone with this link sees the latest roster PDF straight away – no login needed. It always shows the current names, so you only need to share it once.</p>
+	<div class="gh-publink__row">
+		<input id="gh-publink" type="text" readonly value="<?php echo esc_attr( GH_Public_Roster::url() ); ?>" aria-label="Public roster link" onclick="this.select()">
+	</div>
+	<div class="gh-share__row">
+		<a class="gh-share__btn gh-share__btn--whatsapp" href="<?php echo esc_url( GH_Public_Roster::whatsapp_url() ); ?>" target="_blank" rel="noopener">Share on WhatsApp</a>
+		<button type="button" class="gh-share__btn gh-share__btn--copy" data-gh-copy-from="#gh-publink"><span>Copy link</span></button>
+		<a class="gh-share__btn gh-share__btn--native" href="<?php echo esc_url( GH_Public_Roster::url() ); ?>" target="_blank" rel="noopener">Open link</a>
+	</div>
+	<form method="post" action="<?php echo esc_url( GH_Coordinators::url( array( 'view' => 'schedule' ) ) ); ?>" class="gh-publink__opts">
+		<?php echo GH_Coordinators::action_fields( 'public_roster' ); // phpcs:ignore ?>
+		<label><input type="checkbox" name="confirmed_only" value="1" <?php checked( GH_Public_Roster::confirmed_only() ); ?>> Show confirmed volunteers only</label>
+		<button type="submit" class="gh-btn gh-btn--small">Save</button>
+	</form>
+	<form method="post" action="<?php echo esc_url( GH_Coordinators::url( array( 'view' => 'schedule' ) ) ); ?>" class="gh-publink__opts" onsubmit="return confirm('Make a new link? The current link will stop working for everyone who has it.');">
+		<?php echo GH_Coordinators::action_fields( 'public_roster_new' ); // phpcs:ignore ?>
+		<button type="submit" class="gh-btn gh-btn--small gh-btn--blue">Make a new link</button>
+		<small class="gh-muted">If the link reaches the wrong people, make a new one: the old link stops working at once.</small>
+	</form>
+</div>
+
 <div class="gh-download gh-noprint">
 	<button type="button" class="gh-btn gh-btn--blue" onclick="window.print()">🖨 Print this schedule</button>
 	<a class="gh-btn gh-btn--blue" href="<?php echo esc_url( GH_Coordinators::schedule_export_url() ); ?>">⬇ Download schedule (Excel)</a>

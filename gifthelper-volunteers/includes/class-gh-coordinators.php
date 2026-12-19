@@ -187,6 +187,16 @@ class GH_Coordinators {
 				self::done( array( 'gh_msg' => 'target', 'view' => 'promote' ) );
 				break;
 
+			case 'public_roster':
+				GH_Public_Roster::set_confirmed_only( ! empty( $_POST['confirmed_only'] ) );
+				self::done( array( 'gh_msg' => 'publink', 'view' => 'schedule' ) );
+				break;
+
+			case 'public_roster_new':
+				GH_Public_Roster::regenerate();
+				self::done( array( 'gh_msg' => 'publinknew', 'view' => 'schedule' ) );
+				break;
+
 			case 'contact':
 				$opts = get_option( 'gh_settings', array() );
 				$opts = array_merge( is_array( $opts ) ? $opts : array(), GH_Admin::sanitize_contact( wp_unslash( $_POST ) ) ); // phpcs:ignore

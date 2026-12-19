@@ -441,3 +441,11 @@ html:has(.gh-page--full) { scroll-behavior: smooth; }
 .gh-chip input:disabled:checked + span::after { background: #8b92a1; color: #fff; }
 .gh-tbl--slots tr.is-past th, .gh-tbl--slots tr.is-past td { background: #e6e8ed !important; color: #8b92a1; }
 .gh-tbl--slots tr.is-past label, .gh-tbl--slots tr.is-past input { cursor: not-allowed; }
+
+/* Public roster link (1.5.0) */
+.gh-publink { border: 2px solid var(--gh-gold, #f7a81b); border-radius: 12px; padding: 14px 16px; }
+.gh-publink .gh-coord__h { margin-top: 0; }
+.gh-publink__row { margin: 8px 0 10px; }
+.gh-page .gh-publink__row input { width: 100%; font-weight: 700; font-size: 1.05rem; }
+.gh-publink__opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.gh-publink__opts label { display: inline-flex; align-items: center; gap: 6px; }

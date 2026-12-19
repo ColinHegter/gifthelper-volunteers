@@ -93,6 +93,8 @@ $gh_signup  = (int) GH_Config::get( 'page_id' ) ? get_permalink( (int) GH_Config
 		'nocontact'   => array( 'err', 'Please add the coordinator\'s name and phone number or email under "Email settings" first. They appear in every confirmation email.' ),
 		'contact'     => array( 'ok', 'Contact details saved.' ),
 		'target'      => array( 'ok', 'Saved. The "still needed" list and messages now use ' . GH_Promo::target() . ' volunteers per shift.' ),
+		'publink'     => array( 'ok', 'Saved. The shared roster link now shows ' . ( GH_Public_Roster::confirmed_only() ? 'confirmed volunteers only.' : 'confirmed and available volunteers.' ) ),
+		'publinknew'  => array( 'ok', 'New roster link made. The old link no longer works, so share the new one.' ),
 		'expired'     => array( 'err', 'Your session timed out, so nothing was changed. Please try again.' ),
 		'sent_all'    => array(
 			$gh_f ? 'err' : 'ok',
