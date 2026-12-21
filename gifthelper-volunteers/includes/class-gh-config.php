@@ -1,39 +1,31 @@
 <?php
 /**
- * Project settings: dates, shifts, dropdown options and admin-editable settings.
+ * Site-wide settings, dropdown options, optional sign-up fields and text helpers.
+ * Event-specific details (dates, shifts, roles, contact) live in the events tables: see GH_Events.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 class GH_Config {
 
-	const START_DATE = '2026-12-16';
-	const END_DATE   = '2026-12-24';
-	const CAP        = 'gh_manage_volunteers';
+	/** Club coordinators: manage their own club's events. */
+	const CAP = 'gh_manage_volunteers';
+	/** District administrators: approve events, see every club, delete personal data on request. */
+	const DISTRICT_CAP = 'gh_district_admin';
+	const TZ = 'Africa/Johannesburg';
 
-	/** @return string[] Y-m-d dates from START_DATE to END_DATE inclusive. */
-	public static function dates() {
-		$out = array();
-		$d   = new DateTimeImmutable( self::START_DATE );
-		$end = new DateTimeImmutable( self::END_DATE );
-		while ( $d <= $end ) {
-			$out[] = $d->format( 'Y-m-d' );
-			$d     = $d->modify( '+1 day' );
-		}
-		return $out;
+	public static function tz() {
+		return new DateTimeZone( self::TZ );
 	}
 
-	/** True from 18:00 South African time on the date, whatever the server or WordPress time zone is. */
-	public static function is_past( $ymd ) {
-		$tz = new DateTimeZone( 'Africa/Johannesburg' );
-		return new DateTimeImmutable( 'now', $tz ) >= new DateTimeImmutable( $ymd . ' 18:00', $tz );
+	public static function now() {
+		return new DateTimeImmutable( 'now', self::tz() );
 	}
 
-	/** Dates or slot keys after an edit: past ones keep their saved value, the rest take the submitted value. */
-	public static function apply_lock( array $all, array $given, array $saved ) {
-		return array_values( array_filter( $all, function ( $k ) use ( $given, $saved ) {
-			return in_array( $k, self::is_past( substr( $k, 0, 10 ) ) ? $saved : $given, true );
-		} ) );
+	/** True once $ymd $hm (South African time) has passed. */
+	public static function is_past_time( $ymd, $hm ) {
+		$t = DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $ymd . ' ' . $hm, self::tz() );
+		return $t ? self::now() >= $t : false;
 	}
 
 	/**
@@ -75,27 +67,30 @@ class GH_Config {
 
 	/** Short label ("Wed 16 Dec") or long label ("Wednesday 16 December 2026"). */
 	public static function date_label( $ymd, $long = false ) {
-		$d = DateTimeImmutable::createFromFormat( '!Y-m-d', $ymd );
+		$d = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $ymd );
 		if ( ! $d ) {
-			return $ymd;
+			return (string) $ymd;
 		}
 		return $long ? $d->format( 'l j F Y' ) : $d->format( 'D j M' );
 	}
 
-	public static function shifts() {
-		return array(
-			'morning'   => array( 'label' => 'Morning', 'time' => '10:00–13:00' ),
-			'afternoon' => array( 'label' => 'Afternoon', 'time' => '13:00–16:00' ),
-			'late'      => array( 'label' => 'Late afternoon', 'time' => '16:00–18:00' ),
-		);
-	}
-
-	public static function shift_label( $key, $with_time = true ) {
-		$s = self::shifts();
-		if ( ! isset( $s[ $key ] ) ) {
-			return $key;
+	/** "16–24 December 2026", "30 December 2026 – 2 January 2027" or "Sunday 14 June 2026". */
+	public static function range_label( $first, $last ) {
+		$a = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $first );
+		$b = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $last );
+		if ( ! $a || ! $b ) {
+			return '';
 		}
-		return $with_time ? $s[ $key ]['label'] . ' (' . $s[ $key ]['time'] . ')' : $s[ $key ]['label'];
+		if ( $first === $last ) {
+			return $a->format( 'l j F Y' );
+		}
+		if ( $a->format( 'Y-m' ) === $b->format( 'Y-m' ) ) {
+			return $a->format( 'j' ) . '–' . $b->format( 'j F Y' );
+		}
+		if ( $a->format( 'Y' ) === $b->format( 'Y' ) ) {
+			return $a->format( 'j F' ) . ' – ' . $b->format( 'j F Y' );
+		}
+		return $a->format( 'j F Y' ) . ' – ' . $b->format( 'j F Y' );
 	}
 
 	public static function ages() {
@@ -114,6 +109,10 @@ class GH_Config {
 		);
 	}
 
+	public static function tshirt_sizes() {
+		return array( 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL' );
+	}
+
 	public static function label( $list, $key ) {
 		$l = self::$list();
 		// Labels for options no longer offered, so older records still display properly.
@@ -121,56 +120,76 @@ class GH_Config {
 		return isset( $l[ $key ] ) ? $l[ $key ] : $key;
 	}
 
-	public static function defaults() {
+	/**
+	 * Answer to "Let me know about future volunteer opportunities".
+	 *
+	 * @param string $club Club name for the first option.
+	 */
+	public static function contact_prefs( $club = 'this Rotary club' ) {
 		return array(
-			'from_email'   => 'thankyou@gifthelper.co.za',
-			'from_name'    => 'Rotary Club of Kloof',
-			'notify_email' => function_exists( 'get_option' ) ? get_option( 'admin_email' ) : '',
-			'venue'        => 'Hillcrest Corner',
-			'form_open'    => 1,
-			'page_id'      => 0,
-			'contact_name'  => '',
-			'contact_phone' => '',
-			'contact_email' => '',
-			'target'        => 4,
+			'club' => 'Yes – events run by the ' . $club,
+			'any'  => 'Yes – any Rotary event in District 9370',
+			'none' => 'No – please don\'t contact me about future events',
 		);
 	}
 
-	/* Slots: one date + one shift, stored as "2026-12-16|morning". ------ */
-
-	public static function slot_key( $date, $shift ) {
-		return $date . '|' . $shift;
+	/**
+	 * Optional sign-up fields a club can switch on for its event.
+	 * First name, last name, email, phone and age group are always asked and always required.
+	 *
+	 * @return array key => [ label, type (select|text|textarea|yesno), options, default on, help ]
+	 */
+	public static function optional_fields() {
+		return array(
+			'gender'       => array( 'Gender', 'select', self::genders(), true, '' ),
+			'tshirt'       => array( 'T-shirt size', 'select', array_combine( self::tshirt_sizes(), self::tshirt_sizes() ), false, '' ),
+			'emergency'    => array( 'Emergency contact (name and phone number)', 'text', array(), false, '' ),
+			'transport'    => array( 'Do you have your own transport?', 'yesno', array(), false, '' ),
+			'organisation' => array( 'Club, school or organisation you\'re with', 'text', array(), false, 'For example a Rotary or Interact club, school or church' ),
+			'skills'       => array( 'Skills or qualifications that could help', 'text', array(), false, 'For example first aid, radio, languages' ),
+			'dietary'      => array( 'Dietary requirements', 'text', array(), false, '' ),
+			'notes'        => array( 'Anything we should know?', 'textarea', array(), true, '' ),
+		);
 	}
 
-	/** @return string[] Every valid slot key, in date then shift order. */
-	public static function all_slots() {
-		$out = array();
-		foreach ( self::dates() as $d ) {
-			foreach ( array_keys( self::shifts() ) as $s ) {
-				$out[] = self::slot_key( $d, $s );
-			}
-		}
-		return $out;
-	}
-
-	/** Keeps only valid slot keys, in schedule order, without duplicates. */
-	public static function clean_slots( $slots ) {
-		if ( is_string( $slots ) ) {
-			$slots = explode( ',', $slots );
-		}
-		$slots = array_map( 'strval', (array) $slots );
-		return array_values( array_intersect( self::all_slots(), $slots ) );
-	}
-
-	/** "Wednesday 16 December 2026 – Morning (10:00–13:00)" or "Wed 16 Dec – Morning". */
-	public static function slot_label( $key, $long = false ) {
-		list( $d, $s ) = array_pad( explode( '|', $key, 2 ), 2, '' );
-		return self::date_label( $d, $long ) . ' – ' . self::shift_label( $s, $long );
+	public static function defaults() {
+		return array(
+			'from_email'  => 'thankyou@gifthelper.co.za',
+			'from_name'   => 'Gift Helper – Rotary District 9370',
+			'admin_email' => 'admin@gifthelper.co.za',
+			'form_open'   => 1,
+			'page_id'     => 0,
+			'guide_url'   => '',
+			'home_title'  => 'Volunteer with Rotary',
+			'home_intro'  => "Rotary clubs across District 9370 run events and projects that make a real difference in our communities, and they can't do it without volunteers.\n\nChoose an event below, pick the days and times that suit you, and the club will be in touch to confirm. It only takes two minutes.",
+		);
 	}
 
 	public static function get( $key ) {
 		$opts = get_option( 'gh_settings', array() );
 		$opts = array_merge( self::defaults(), is_array( $opts ) ? $opts : array() );
 		return isset( $opts[ $key ] ) ? $opts[ $key ] : null;
+	}
+
+	public static function set( array $values ) {
+		$opts = get_option( 'gh_settings', array() );
+		update_option( 'gh_settings', array_merge( is_array( $opts ) ? $opts : array(), $values ) );
+	}
+
+	/** Paragraphs from plain text, escaped. */
+	public static function paras( $text ) {
+		$out = '';
+		foreach ( preg_split( "/\n\s*\n/", trim( (string) $text ) ) as $p ) {
+			if ( '' !== trim( $p ) ) {
+				$out .= '<p>' . nl2br( esc_html( trim( $p ) ) ) . '</p>';
+			}
+		}
+		return $out;
+	}
+
+	/** Valid phone number (9–15 digits). */
+	public static function valid_phone( $phone ) {
+		$digits = preg_replace( '/\D/', '', (string) $phone );
+		return (bool) preg_match( '/^[0-9+()\s.\-]+$/', (string) $phone ) && strlen( $digits ) >= 9 && strlen( $digits ) <= 15;
 	}
 }

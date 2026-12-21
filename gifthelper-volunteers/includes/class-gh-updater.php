@@ -102,14 +102,14 @@ class GH_Updater {
 			'name'          => 'Gift Helper – Rotary Volunteer Sign-up',
 			'slug'          => 'gifthelper-volunteers',
 			'version'       => $r ? $r['version'] : GH_VERSION,
-			'author'        => 'Rotary Club of Kloof',
+			'author'        => 'Rotary District 9370',
 			'homepage'      => 'https://www.gifthelper.co.za',
 			'requires'      => '5.8',
 			'requires_php'  => '7.4',
 			'last_updated'  => $r ? $r['published'] : '',
 			'download_link' => $r ? $r['package'] : '',
 			'sections'      => array(
-				'description' => 'Volunteer sign-up, coordinator tools and promotion for the Rotary Club of Kloof Christmas Gift Wrapping at Hillcrest Corner.',
+				'description' => 'Volunteer sign-up for Rotary District 9370 events: club event requests and approval, event pages with roles and shifts, coordinator tools, rosters and appeals to past volunteers.',
 				'changelog'   => $r && $r['notes'] ? wpautop( esc_html( $r['notes'] ) ) : 'See the release notes on GitHub.',
 			),
 		);

@@ -41,30 +41,16 @@
 		var file = null;
 		if (img && window.fetch && window.File) {
 			fetch(img).then(function (r) { return r.blob(); }).then(function (b) {
-				var f = new File([b], 'gifthelper-volunteers.jpg', { type: 'image/jpeg' });
+				var ext = (b.type || 'image/jpeg').split('/')[1].replace('jpeg', 'jpg');
+				var f = new File([b], 'volunteers-needed.' + ext, { type: b.type || 'image/jpeg' });
 				if (navigator.canShare && navigator.canShare({ files: [f] })) { file = f; }
 			}).catch(function () {});
 		}
 		btn.addEventListener('click', function () {
-			var data = { title: 'Volunteers needed – Christmas gift wrapping', text: text + ' ' + url };
+			var data = { title: 'Volunteers needed', text: text + ' ' + url };
 			if (file) { data.files = [file]; } else { data.url = url; data.text = text; }
 			navigator.share(data).catch(function () {});
 		});
 	});
 
-	// "Shifts that still need you": tick that date and shift in the form.
-	document.addEventListener('click', function (e) {
-		var b = e.target.closest('[data-gh-pick-date]');
-		if (!b) { return; }
-		var form = document.querySelector('.gh-form');
-		if (!form) { return; }
-		['date', 'shift'].forEach(function (k) {
-			var v = b.getAttribute('data-gh-pick-' + k);
-			var box = form.querySelector('input[name="' + k + 's[]"][value="' + v + '"]');
-			if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
-		});
-		b.classList.add('is-picked');
-		var step = form.querySelector('[data-gh-group="dates"]');
-		if (step && step.scrollIntoView) { step.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-	});
 }());
