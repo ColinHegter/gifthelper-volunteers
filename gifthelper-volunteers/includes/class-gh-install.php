@@ -161,6 +161,7 @@ class GH_Install {
 			email_sent tinyint(1) NOT NULL DEFAULT 0,
 			confirm_sent_at datetime NULL,
 			confirm_sent_slots text NULL,
+			thanked_at datetime NULL,
 			legacy_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL,
 			updated_at datetime NULL,

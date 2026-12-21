@@ -42,7 +42,7 @@ class GH_Coordinators {
 	/** list | edit | schedule | promote | event | district | preview | appeal */
 	public static function view() {
 		$v = isset( $_GET['view'] ) ? sanitize_key( $_GET['view'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		$ok = array( 'edit', 'schedule', 'promote', 'event', 'preview', 'appeal' );
+		$ok = array( 'edit', 'schedule', 'promote', 'event', 'preview', 'appeal', 'thanks', 'thankspreview' );
 		if ( GH_Events::is_district() ) {
 			$ok[] = 'district';
 		}
@@ -118,6 +118,14 @@ class GH_Coordinators {
 					exit;
 				}
 			}
+			if ( 'thankspreview' === self::view() && self::$event ) {
+				$list = GH_Data::thank_list( self::$event, false );
+				$r    = $list ? $list[0] : array( 'id' => 0, 'person_id' => 0, 'first_name' => 'Sam', 'email' => 'volunteer@example.com', 'slots_a' => array(), 'contact_pref' => 'any' );
+				list( $subj, $html ) = GH_Mailer::build_thanks( self::$event, $r );
+				header( 'Content-Type: text/html; charset=UTF-8' );
+				echo '<div style="font:14px Arial,sans-serif;background:#fff8e8;padding:10px 16px;border-bottom:2px solid #f7a81b">Preview for ' . esc_html( $r['first_name'] ) . ' · Subject: <strong>' . esc_html( $subj ) . '</strong></div>' . $html; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
+				exit;
+			}
 			if ( 'appeal' === self::view() && self::$event ) {
 				$sample = array( 'id' => 0, 'email' => 'volunteer@example.com', 'first_name' => 'Sam' );
 				list( , $html ) = GH_Mailer::build_appeal( self::$event, $sample );
@@ -162,7 +170,9 @@ class GH_Coordinators {
 
 	/** Handles the coordinator area's buttons and forms. */
 	private static function handle_action( $action ) {
-		if ( ! isset( $_POST['_ghnonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['_ghnonce'] ), 'gh_coord_' . $action ) ) {
+		// A form with several buttons carries one security code per button (_ghnonce_<action>).
+		$nonce = isset( $_POST[ '_ghnonce_' . $action ] ) ? $_POST[ '_ghnonce_' . $action ] : ( isset( $_POST['_ghnonce'] ) ? $_POST['_ghnonce'] : '' ); // phpcs:ignore
+		if ( ! wp_verify_nonce( sanitize_key( (string) $nonce ), 'gh_coord_' . $action ) ) {
 			self::done( array( 'gh_msg' => 'expired' ) );
 		}
 		$in = wp_unslash( $_POST ); // phpcs:ignore
@@ -268,6 +278,50 @@ class GH_Coordinators {
 					set_transient( 'gh_notes_' . get_current_user_id(), $notes, 300 );
 				}
 				self::done( array( 'gh_msg' => $notes ? 'eventnotes' : 'eventsaved', 'view' => 'event' ) );
+				break;
+
+			case 'thanks_save':
+			case 'thanks_test':
+			case 'thanks_send':
+				$draft = array(
+					'subject' => mb_substr( trim( sanitize_text_field( (string) ( $in['subject'] ?? '' ) ) ), 0, 200 ),
+					'body'    => mb_substr( trim( sanitize_textarea_field( (string) ( $in['body'] ?? '' ) ) ), 0, 6000 ),
+				);
+				if ( '' === $draft['subject'] || '' === $draft['body'] ) {
+					self::done( array( 'gh_msg' => 'thanksempty', 'view' => 'thanks' ) );
+				}
+				GH_Events::save_settings( $e['id'], array( 'thanks' => $draft ) );
+				$e = GH_Events::get( $e['id'] );
+				if ( 'thanks_save' === $action ) {
+					self::done( array( 'gh_msg' => 'thankssaved', 'view' => 'thanks' ) );
+				}
+				// Don't send while the draft still has text in square brackets to replace, like "[Add how the event went here …]".
+				if ( preg_match( '/\[[^\]]{3,}\]/', $draft['subject'] . ' ' . $draft['body'] ) ) {
+					self::done( array( 'gh_msg' => 'thanksbrackets', 'view' => 'thanks' ) );
+				}
+				$list = GH_Data::thank_list( $e, 'thanks_send' === $action );
+				if ( ! $list ) {
+					self::done( array( 'gh_msg' => 'thanksnone', 'view' => 'thanks' ) );
+				}
+				if ( 'thanks_test' === $action ) {
+					$me = wp_get_current_user();
+					$ok = GH_Mailer::send_thanks( $e, $list[0], $me->user_email );
+					self::done( array( 'gh_msg' => $ok ? 'thankstest' : 'sendfail', 'view' => 'thanks' ) );
+				}
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 300 ); // phpcs:ignore
+				}
+				$sent = 0;
+				$fail = 0;
+				foreach ( array_slice( $list, 0, self::BATCH ) as $r ) {
+					if ( GH_Mailer::send_thanks( $e, $r ) ) {
+						GH_Data::mark_thanked( $r );
+						$sent++;
+					} else {
+						$fail++;
+					}
+				}
+				self::done( array( 'gh_msg' => 'thanked', 'gh_n' => $sent, 'gh_f' => $fail, 'gh_left' => max( 0, count( $list ) - $sent - $fail ), 'view' => 'thanks' ) );
 				break;
 
 			case 'appeal_send':

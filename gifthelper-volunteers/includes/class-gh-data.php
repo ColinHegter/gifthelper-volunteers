@@ -554,6 +554,33 @@ class GH_Data {
 	}
 
 	/* ------------------------------------------------------------------ */
+	/* Thank-you email after the event                                     */
+	/* ------------------------------------------------------------------ */
+
+	/** Booked shifts that have finished. */
+	public static function helped( array $e, array $r ) {
+		return array_values( array_filter( $r['slots_a'], function ( $sid ) use ( $e ) {
+			return isset( $e['shifts'][ $sid ] ) && $e['shifts'][ $sid ]['past'];
+		} ) );
+	}
+
+	/**
+	 * Volunteers who helped: active, confirmed, booked for at least one shift that has finished.
+	 *
+	 * @param bool $unsent Only those not thanked yet.
+	 */
+	public static function thank_list( array $e, $unsent = true ) {
+		return array_values( array_filter( self::query( $e, array( 'confirm' => 'confirmed' ) ), function ( $r ) use ( $e, $unsent ) {
+			return self::helped( $e, $r ) && ( ! $unsent || empty( $r['thanked_at'] ) );
+		} ) );
+	}
+
+	public static function mark_thanked( array $r ) {
+		global $wpdb;
+		$wpdb->update( GH_Install::t( 'signups' ), array( 'thanked_at' => current_time( 'mysql' ) ), array( 'id' => (int) $r['id'] ) );
+	}
+
+	/* ------------------------------------------------------------------ */
 	/* Appeals to past volunteers                                          */
 	/* ------------------------------------------------------------------ */
 

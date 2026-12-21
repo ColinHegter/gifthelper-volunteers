@@ -200,6 +200,69 @@ class GH_Mailer {
 	}
 
 	/* ------------------------------------------------------------------ */
+	/* Thank-you after the event (the club edits the draft)                */
+	/* ------------------------------------------------------------------ */
+
+	/** The club's saved draft, or the starting draft. */
+	public static function thanks_draft( array $e ) {
+		$d = isset( $e['settings']['thanks'] ) && is_array( $e['settings']['thanks'] ) ? $e['settings']['thanks'] : array();
+		return array(
+			'subject' => isset( $d['subject'] ) && '' !== $d['subject'] ? $d['subject'] : 'Thank you for helping at {event}!',
+			'body'    => isset( $d['body'] ) && '' !== $d['body'] ? $d['body'] : "Dear {first_name},\n\nThank you so much for volunteering at {event}. Your time made a real difference, and we couldn't have done it without you.\n\nYou helped on:\n{shifts}\n\n[Add how the event went here: for example how many people it reached or how much was raised, and what the money will do.]\n\nWe hope to see you again at a future Rotary event.\n\nWith warm thanks,\n{contact_name}\n{club}",
+		);
+	}
+
+	/** Fills in {first_name}, {event}, {club}, {shifts}, {contact_name}. */
+	private static function fill( $text, array $e, array $r ) {
+		$lines = array();
+		foreach ( self::by_date( $e, GH_Data::helped( $e, $r ) ) as $date => $list ) {
+			$lines[] = '- ' . $date . ': ' . implode( ', ', $list );
+		}
+		return strtr(
+			(string) $text,
+			array(
+				'{first_name}'   => $r['first_name'],
+				'{event}'        => $e['title'],
+				'{club}'         => $e['club']['name'],
+				'{shifts}'       => implode( "\n", $lines ),
+				'{contact_name}' => $e['contact_name'],
+			)
+		);
+	}
+
+	/** @return array( subject, html, text ) */
+	public static function build_thanks( array $e, array $r, array $draft = null ) {
+		$draft   = $draft ? $draft : self::thanks_draft( $e );
+		$subject = self::fill( $draft['subject'], $e, $r );
+		$text    = self::fill( $draft['body'], $e, $r );
+		$html    = GH_Config::paras( $text );
+		$html    = str_replace( '<p>', '<p style="margin:0 0 16px;">', $html );
+		// People who were never asked about future events get the question, with Yes and No buttons.
+		$pref = isset( $r['contact_pref'] ) ? $r['contact_pref'] : '';
+		if ( in_array( $pref, array( '', 'asked' ), true ) && ! empty( $r['person_id'] ) ) {
+			$person = array( 'id' => $r['person_id'], 'email' => $r['email'] );
+			$link   = function ( $c ) use ( $person ) {
+				return add_query_arg( array( 'gh' => 'optin', 'p' => (int) $person['id'], 't' => GH_Data::unsub_token( $person ), 'c' => $c ), home_url( '/' ) );
+			};
+			$html .= self::box(
+				'<strong style="color:' . self::BLUE . ';">Would you like to hear about future events that need volunteers?</strong><br>We\'ll only email you if you say yes.<br>'
+				. '<a href="' . esc_url( $link( 'club' ) ) . '" style="display:inline-block;margin:10px 8px 0 0;background:' . self::GOLD . ';color:#17334f;text-decoration:none;font-weight:bold;padding:9px 16px;border-radius:999px;">Yes – ' . esc_html( $e['club']['name'] ) . ' events</a>'
+				. '<a href="' . esc_url( $link( 'any' ) ) . '" style="display:inline-block;margin:10px 8px 0 0;background:' . self::BLUE . ';color:#ffffff;text-decoration:none;font-weight:bold;padding:9px 16px;border-radius:999px;">Yes – any Rotary event</a>',
+				'#eef4ff',
+				'#d5e2fb'
+			);
+			$text .= "\n\nWould you like to hear about future events that need volunteers? We'll only email you if you say yes.\nYes – {$e['club']['name']} events: " . $link( 'club' ) . "\nYes – any Rotary event: " . $link( 'any' ) . "\n";
+		}
+		return array( $subject, self::layout( $subject, $html, $e['club']['logo'], $e['club']['name'] ), $text );
+	}
+
+	public static function send_thanks( array $e, array $r, $to = '' ) {
+		list( $subject, $html, $text ) = self::build_thanks( $e, $r );
+		$c                             = self::contact( $e );
+		return self::send( $to ? $to : $r['email'], $subject, $html, $text, $e['club']['name'], $c['email'], $c['name'] );
+	}
+
+	/* ------------------------------------------------------------------ */
 	/* Appeals to past volunteers                                          */
 	/* ------------------------------------------------------------------ */
 
