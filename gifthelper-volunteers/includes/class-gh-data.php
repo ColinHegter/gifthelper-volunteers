@@ -554,6 +554,47 @@ class GH_Data {
 	}
 
 	/* ------------------------------------------------------------------ */
+	/* T-shirt report                                                      */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * T-shirt totals and distribution list for active volunteers.
+	 *
+	 * @return array sizes (row order), genders (column key => label), grid [size][gender] => count, list (rows sorted by surname).
+	 */
+	public static function tshirts( array $e, $confirmed_only = false ) {
+		$rows    = self::query( $e, $confirmed_only ? array( 'confirm' => 'confirmed' ) : array() );
+		$sizes   = GH_Form::tshirt_sizes( $e );
+		$genders = 'off' === GH_Form::field_mode( $e, 'gender' ) ? array() : GH_Config::genders();
+		$genders['']  = $genders ? 'Not given' : 'Volunteers';
+		$grid    = array();
+		$list    = array();
+		foreach ( $rows as $r ) {
+			$size = trim( (string) ( isset( $r['answers']['tshirt'] ) ? $r['answers']['tshirt'] : '' ) );
+			$size = '' === $size ? 'No size given' : $size;
+			if ( ! in_array( $size, $sizes, true ) ) {
+				$sizes[] = $size; // An older or unlisted answer still counts.
+			}
+			$g                    = isset( $genders[ $r['gender'] ] ) && '' !== $r['gender'] ? $r['gender'] : '';
+			$grid[ $size ][ $g ]  = ( isset( $grid[ $size ][ $g ] ) ? $grid[ $size ][ $g ] : 0 ) + 1;
+			$list[]               = $r + array( 'tshirt' => $size );
+		}
+		// "No size given" goes last; sizes nobody chose stay in the table with zeros.
+		usort( $sizes, function ( $a, $b ) {
+			return ( 'No size given' === $a ) - ( 'No size given' === $b );
+		} );
+		$order = array_flip( $sizes );
+		usort( $list, function ( $a, $b ) {
+			return strcasecmp( $a['last_name'] . ' ' . $a['first_name'], $b['last_name'] . ' ' . $b['first_name'] );
+		} );
+		// Hide the "Not given" gender column when everyone gave one.
+		if ( count( $genders ) > 1 && ! array_filter( $grid, function ( $c ) { return ! empty( $c[''] ); } ) ) {
+			unset( $genders[''] );
+		}
+		return array( 'sizes' => $sizes, 'genders' => $genders, 'grid' => $grid, 'list' => $list, 'order' => $order );
+	}
+
+	/* ------------------------------------------------------------------ */
 	/* Thank-you email after the event                                     */
 	/* ------------------------------------------------------------------ */
 

@@ -112,6 +112,17 @@
 		sync();
 	}
 
+	// T-shirt sizes row: shown only when the T-shirt question is asked.
+	each(document.querySelectorAll('[data-gh-sizes]'), function (row) {
+		var form = row.closest('form');
+		var sync = function () {
+			var on = form.querySelector('input[name="field[tshirt]"]:checked');
+			row.hidden = !on || on.value === 'off';
+		};
+		each(form.querySelectorAll('input[name="field[tshirt]"]'), function (r) { r.addEventListener('change', sync); });
+		sync();
+	});
+
 	var alertBox = document.querySelector('.gh-reqform') && document.getElementById('gh-alert');
 	if (alertBox) { alertBox.focus(); }
 })();

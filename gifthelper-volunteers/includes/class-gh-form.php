@@ -63,6 +63,9 @@ class GH_Form {
 			if ( 'off' === $mode || in_array( $k, array( 'gender', 'notes' ), true ) ) {
 				continue;
 			}
+			if ( 'tshirt' === $k ) {
+				$f[2] = array_combine( self::tshirt_sizes( $e ), self::tshirt_sizes( $e ) );
+			}
 			$out[] = array( 'key' => $k, 'label' => $f[0], 'type' => $f[1], 'options' => $f[2], 'required' => 'required' === $mode, 'help' => $f[4] );
 		}
 		foreach ( (array) $e['settings']['custom'] as $c ) {
@@ -76,6 +79,12 @@ class GH_Form {
 			);
 		}
 		return $out;
+	}
+
+	/** T-shirt sizes this event offers (all sizes if none were chosen). */
+	public static function tshirt_sizes( array $e ) {
+		$s = isset( $e['settings']['tshirt_sizes'] ) && is_array( $e['settings']['tshirt_sizes'] ) ? array_values( array_intersect( GH_Config::tshirt_sizes(), $e['settings']['tshirt_sizes'] ) ) : array();
+		return $s ? $s : GH_Config::tshirt_sizes();
 	}
 
 	/** "Yes"/"No" answer options. */
@@ -184,13 +193,14 @@ class GH_Form {
 		foreach ( self::question_list( $e ) as $q ) {
 			$v = isset( $in['answers'][ $q['key'] ] ) && is_string( $in['answers'][ $q['key'] ] ) ? mb_substr( trim( sanitize_text_field( $in['answers'][ $q['key'] ] ) ), 0, 300 ) : '';
 			if ( in_array( $q['type'], array( 'select', 'choice' ), true ) && '' !== $v && ! array_key_exists( $v, $q['options'] ) ) {
-				$v = '';
+				$errors[ 'q_' . $q['key'] ] = 'Please choose one of the options in the list.';
+				$v                          = '';
 			}
 			if ( 'yesno' === $q['type'] && '' !== $v && ! array_key_exists( $v, self::yesno() ) ) {
 				$v = '';
 			}
 			$d['answers'][ $q['key'] ] = $v;
-			if ( $q['required'] && '' === $v ) {
+			if ( $q['required'] && '' === $v && empty( $errors[ 'q_' . $q['key'] ] ) ) {
 				$errors[ 'q_' . $q['key'] ] = 'Please answer this question.';
 			}
 		}

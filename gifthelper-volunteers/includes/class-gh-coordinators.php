@@ -42,7 +42,7 @@ class GH_Coordinators {
 	/** list | edit | schedule | promote | event | district | preview | appeal */
 	public static function view() {
 		$v = isset( $_GET['view'] ) ? sanitize_key( $_GET['view'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		$ok = array( 'edit', 'schedule', 'promote', 'event', 'preview', 'appeal', 'thanks', 'thankspreview' );
+		$ok = array( 'edit', 'schedule', 'promote', 'event', 'preview', 'appeal', 'thanks', 'thankspreview', 'tshirts' );
 		if ( GH_Events::is_district() ) {
 			$ok[] = 'district';
 		}

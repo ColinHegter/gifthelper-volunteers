@@ -606,3 +606,10 @@ html:has(.gh-page--full) { scroll-behavior: smooth; }
 }
 .gh-btn--small.gh-btn--gold { background: var(--gh-gold); border-color: var(--gh-gold); color: var(--gh-blue-dark); box-shadow: none; }
 .gh-btn--small.gh-btn--gold:hover { background: #ffb733; color: var(--gh-blue-dark); transform: none; }
+
+/* T-shirt sizes (2.0) */
+.gh-sizes td { background: #fffaf0; }
+.gh-sizes__list { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 2px; }
+.gh-tshirt-x td, .gh-tshirt-x th { text-align: center; }
+.gh-tshirt-x td:first-child, .gh-tshirt-x th:first-child { text-align: left; }
+.gh-tshirt-x tr.is-total td, .gh-tshirt-x td.is-total { font-weight: 800; background: #eef4ff; }

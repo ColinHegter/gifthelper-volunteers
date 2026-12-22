@@ -34,11 +34,19 @@ All these pages are stand-alone: the WordPress theme's header, footer and styles
 ## Sign-up form
 
 - Always asked, always required: first name, last name, email, phone, age group.
-- Optional questions a club can switch on (off, optional or required): gender, T-shirt size (XS–4XL), emergency contact, own transport, club/school/organisation, skills or qualifications, dietary requirements, "Anything we should know?". Plus up to three of the club's own questions (short text, yes/no, or a list).
+- Optional questions a club can switch on (off, optional or required): gender, T-shirt size (the club ticks the sizes it has, from XS to XXXL; all are ticked to start with), emergency contact, own transport, club/school/organisation, skills or qualifications, dietary requirements, "Anything we should know?". Plus up to three of the club's own questions (short text, yes/no, or a list).
 - Under-18s: allowed with a parent's or guardian's agreement, or not allowed (18+ only).
 - **Future events** (required, no default): "Yes – events run by the [club]", "Yes – any Rotary event in District 9370", "No – please don't contact me about future events".
 - Volunteers tick that they give their time freely and agree to the privacy note. The privacy note says the club is responsible for the details, the District admins can see them, and requests to see, change or delete them go to the District admin email.
 - Spam protection: a hidden honeypot field, a signed time check and a per-connection limit. No CAPTCHA.
+
+## T-shirts
+
+When an event asks for T-shirt sizes, the coordinator area has a **T-shirts** tab: a table of totals by size and gender (with totals across and down), and a distribution list sorted by surname with size, confirmed, phone and a "Received" column to tick. Both can show everyone who signed up or confirmed volunteers only, print, and download as Excel (two sheets). Inactive volunteers are left out.
+
+## Thank-you email
+
+Once a shift has finished, the **Thank volunteers** tab sends a thank-you to everyone confirmed for a finished shift, once each. The club edits the draft (placeholders `{first_name}`, `{shifts}`, `{event}`, `{club}`, `{contact_name}`), previews it and sends a test to itself first. It won't send while text in [square brackets] is left in.
 
 ## People and past events
 

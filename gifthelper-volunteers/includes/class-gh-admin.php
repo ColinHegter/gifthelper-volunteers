@@ -101,6 +101,9 @@ class GH_Admin {
 	/** Excel: Volunteers, Schedule (confirmed, with phone numbers) and Availability sheets. */
 	public static function export() {
 		$e     = self::event_or_die( 'gh_export' );
+		if ( ! empty( $_GET['tshirts'] ) ) { // phpcs:ignore
+			self::export_tshirts( $e, ! empty( $_GET['confirmed'] ) ); // phpcs:ignore
+		}
 		$only  = ! empty( $_GET['schedule'] ); // phpcs:ignore
 		$rows  = GH_Data::query( $e, array( 'status' => 'all' ) );
 		$grid  = GH_Data::schedule( $e );
@@ -159,6 +162,36 @@ class GH_Admin {
 			array( 'Schedule', $sched, array( 26, 18, 22, 9, 11, 44, 40 ) ),
 		);
 		self::send_sheets( $sheets, $name );
+	}
+
+	/** Excel: T-shirt totals (size by gender) and the distribution list. */
+	private static function export_tshirts( array $e, $confirmed_only ) {
+		$t    = GH_Data::tshirts( $e, $confirmed_only );
+		$head = array_merge( array( 'Size' ), array_values( $t['genders'] ), count( $t['genders'] ) > 1 ? array( 'Total' ) : array() );
+		$tot  = array( 'Size' => 'Total' );
+		$x    = array( $head );
+		$sum  = array_fill_keys( array_keys( $t['genders'] ), 0 );
+		foreach ( $t['sizes'] as $size ) {
+			$line = array( $size );
+			$n    = 0;
+			foreach ( $t['genders'] as $g => $label ) {
+				$c        = isset( $t['grid'][ $size ][ $g ] ) ? $t['grid'][ $size ][ $g ] : 0;
+				$line[]   = $c;
+				$sum[ $g ] += $c;
+				$n       += $c;
+			}
+			if ( count( $t['genders'] ) > 1 ) {
+				$line[] = $n;
+			}
+			$x[] = $line;
+		}
+		$x[]  = array_merge( array( 'Total' ), array_values( $sum ), count( $t['genders'] ) > 1 ? array( array_sum( $sum ) ) : array() );
+		$list = array( array( 'Last name', 'First name', 'Gender', 'Size', 'Confirmed', 'Phone', 'Received' ) );
+		foreach ( $t['list'] as $r ) {
+			$list[] = array( $r['last_name'], $r['first_name'], $r['gender'] ? GH_Config::label( 'genders', $r['gender'] ) : '', $r['tshirt'], $r['confirmed'] ? 'Yes' : 'No', $r['phone'], '' );
+		}
+		$name = preg_replace( '/[^a-z0-9]+/', '-', strtolower( $e['slug'] . '-tshirts' ) ) . '-' . current_time( 'Y-m-d-Hi' );
+		self::send_sheets( array( array( 'T-shirt totals', $x, array() ), array( 'Distribution list', $list, array( 18, 16, 10, 12, 11, 16, 12 ) ) ), $name );
 	}
 
 	/** Streams sheets as .xlsx (or the first sheet as CSV if ZipArchive is missing). */

@@ -17,6 +17,7 @@ $err     = function ( $k ) use ( $errors ) {
 };
 $roles   = isset( $old['roles'] ) && is_array( $old['roles'] ) && $old['roles'] ? array_values( $old['roles'] ) : array( array( 'name' => 'Volunteer', 'times' => array( array( 'needed' => 4 ) ) ) );
 $fields  = isset( $old['field'] ) && is_array( $old['field'] ) ? $old['field'] : array( 'gender' => 'required', 'notes' => 'optional' );
+$sizes   = isset( $old['gh_request'] ) ? ( isset( $old['tshirt_sizes'] ) && is_array( $old['tshirt_sizes'] ) ? array_map( 'strval', $old['tshirt_sizes'] ) : array() ) : GH_Config::tshirt_sizes();
 $custom  = isset( $old['custom'] ) && is_array( $old['custom'] ) ? array_values( $old['custom'] ) : array();
 
 $gh_doc_title = 'Request a volunteer page – Rotary District 9370';
@@ -173,11 +174,22 @@ include GH_DIR . 'templates/parts/head.php';
 								<thead><tr><th>Question</th><th>Don't ask</th><th>Optional</th><th>Required</th></tr></thead>
 								<tbody>
 								<?php foreach ( GH_Config::optional_fields() as $k => $f ) : $cur = isset( $fields[ $k ] ) ? $fields[ $k ] : 'off'; ?>
-									<tr><td><?php echo esc_html( $f[0] ); ?><?php echo 'tshirt' === $k ? ' <small class="gh-muted">(XS to 4XL)</small>' : ''; ?></td>
+									<tr><td><?php echo esc_html( $f[0] ); ?></td>
 									<?php foreach ( array( 'off', 'optional', 'required' ) as $m ) : ?>
 										<td><input type="radio" name="field[<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $m ); ?>" <?php checked( $cur, $m ); ?> aria-label="<?php echo esc_attr( $f[0] . ': ' . $m ); ?>"></td>
 									<?php endforeach; ?>
 									</tr>
+									<?php if ( 'tshirt' === $k ) : ?>
+										<tr class="gh-sizes" data-gh-sizes <?php echo 'off' === $cur ? 'hidden' : ''; ?>><td colspan="4">
+											<span class="gh-group__label">T-shirt sizes you can offer <span class="gh-hint">Untick sizes you don't have</span></span>
+											<span class="gh-sizes__list">
+											<?php foreach ( GH_Config::tshirt_sizes() as $sz ) : ?>
+												<label class="gh-inline"><input type="checkbox" name="tshirt_sizes[]" value="<?php echo esc_attr( $sz ); ?>" <?php checked( in_array( $sz, $sizes, true ) ); ?>> <?php echo esc_html( $sz ); ?></label>
+											<?php endforeach; ?>
+											</span>
+											<?php echo $err( 'tshirt_sizes' ); // phpcs:ignore ?>
+										</td></tr>
+									<?php endif; ?>
 								<?php endforeach; ?>
 								</tbody>
 							</table>

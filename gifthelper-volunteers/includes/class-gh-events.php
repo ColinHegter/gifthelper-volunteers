@@ -341,6 +341,7 @@ class GH_Events {
 			'fields'        => array(),
 			'custom'        => array(),
 			'minors'        => isset( $in['minors'] ) && 'adults' === $in['minors'] ? 'adults' : 'guardian',
+			'tshirt_sizes'  => array_values( array_intersect( GH_Config::tshirt_sizes(), isset( $in['tshirt_sizes'] ) && is_array( $in['tshirt_sizes'] ) ? array_map( 'strval', $in['tshirt_sizes'] ) : array() ) ),
 		);
 		foreach ( array_keys( GH_Config::optional_fields() ) as $k ) {
 			$v = isset( $in['field'][ $k ] ) ? (string) $in['field'][ $k ] : 'off';
@@ -380,6 +381,9 @@ class GH_Events {
 		}
 		if ( mb_strlen( $d['description'] ) < 30 ) {
 			$e['description'] = 'Please describe the event in a few sentences.';
+		}
+		if ( isset( $d['fields']['tshirt'] ) && ! $d['tshirt_sizes'] ) {
+			$e['tshirt_sizes'] = 'Please tick at least one T-shirt size you can offer, or choose "Don\'t ask" for T-shirt size.';
 		}
 		if ( '' === $d['contact_name'] ) {
 			$e['contact_name'] = 'Please give the contact person\'s name.';
@@ -505,6 +509,7 @@ class GH_Events {
 						'fields'  => $d['fields'],
 						'custom'  => $d['custom'],
 						'minors'  => $d['minors'],
+						'tshirt_sizes' => $d['tshirt_sizes'],
 						'open'    => 1,
 						'request' => $request,
 					)
@@ -551,7 +556,7 @@ class GH_Events {
 		}
 		$wpdb->update( GH_Install::t( 'events' ), $row, array( 'id' => (int) $event_id ) );
 		self::forget( $event_id );
-		self::save_settings( $event_id, array( 'fields' => $d['fields'], 'custom' => $d['custom'], 'minors' => $d['minors'] ) );
+		self::save_settings( $event_id, array( 'fields' => $d['fields'], 'custom' => $d['custom'], 'minors' => $d['minors'], 'tshirt_sizes' => $d['tshirt_sizes'] ) );
 	}
 
 	/* ------------------------------------------------------------------ */

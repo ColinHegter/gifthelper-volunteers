@@ -70,6 +70,6 @@ $gh_banner = function () {
 	if ( is_admin() ) {
 		return;
 	}
-	echo '<style>body{padding-bottom:48px}</style><div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c8102e;color:#fff;font:600 14px/1.4 Arial,sans-serif;text-align:center;padding:8px 12px">STAGING – test copy of Gift Helper. Emails are not sent: <a style="color:#fff;text-decoration:underline" href="' . esc_url( add_query_arg( 'staging-emails', 1, home_url( '/' ) ) ) . '">see them here</a>. Logins: admin / password (District admin) · kloof / kloof-staging · hillcrest / hillcrest-staging</div>';
+	echo '<style>body{padding-bottom:48px}@media print{.gh-stagebar{display:none!important}}</style><div class="gh-stagebar" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c8102e;color:#fff;font:600 14px/1.4 Arial,sans-serif;text-align:center;padding:8px 12px">STAGING – test copy of Gift Helper. Emails are not sent: <a style="color:#fff;text-decoration:underline" href="' . esc_url( add_query_arg( 'staging-emails', 1, home_url( '/' ) ) ) . '">see them here</a>. Logins: admin / password (District admin) · kloof / kloof-staging · hillcrest / hillcrest-staging</div>';
 };
 add_action( 'wp_footer', $gh_banner, 100 );

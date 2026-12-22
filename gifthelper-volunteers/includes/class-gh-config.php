@@ -110,7 +110,7 @@ class GH_Config {
 	}
 
 	public static function tshirt_sizes() {
-		return array( 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL' );
+		return array( 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL' );
 	}
 
 	public static function label( $list, $key ) {

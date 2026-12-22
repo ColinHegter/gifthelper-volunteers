@@ -120,6 +120,9 @@ include GH_DIR . 'templates/parts/head.php';
 	);
 	$gh_events = GH_Events::manageable();
 	$gh_tabs   = array( 'list' => 'Volunteers', 'schedule' => 'Schedule', 'promote' => 'Promote', 'event' => 'Event details' );
+	if ( $e && 'off' !== GH_Form::field_mode( $e, 'tshirt' ) ) {
+		$gh_tabs['tshirts'] = 'T-shirts';
+	}
 	if ( $e && array_filter( $e['shifts'], function ( $s ) { return $s['past']; } ) ) {
 		$gh_tabs['thanks'] = 'Thank volunteers'; // Once the first shift has finished.
 	}
@@ -135,7 +138,7 @@ include GH_DIR . 'templates/parts/head.php';
 						<?php if ( count( $gh_events ) > 1 ) : ?>
 							<form method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 								<input type="hidden" name="gh" value="coordinators">
-								<?php if ( in_array( $gh_view, array( 'schedule', 'promote', 'event', 'thanks' ), true ) ) : ?><input type="hidden" name="view" value="<?php echo esc_attr( $gh_view ); ?>"><?php endif; ?>
+								<?php if ( in_array( $gh_view, array( 'schedule', 'promote', 'event', 'thanks', 'tshirts' ), true ) ) : ?><input type="hidden" name="view" value="<?php echo esc_attr( $gh_view ); ?>"><?php endif; ?>
 								<label for="gh-ev" class="screen-reader-text">Event</label>
 								<select id="gh-ev" name="event" onchange="this.form.submit()">
 									<?php foreach ( $gh_events as $ev ) : ?>
@@ -211,7 +214,7 @@ include GH_DIR . 'templates/parts/head.php';
 					if ( ! GH_Data::contact_ready( $e ) && 'event' !== $gh_view ) {
 						echo '<div class="gh-flash gh-flash--err">Before sending confirmation emails, add the contact person\'s details under <a href="' . esc_url( GH_Coordinators::url( array( 'view' => 'event' ) ) ) . '">Event details</a>.</div>';
 					}
-					include GH_DIR . 'templates/coord-' . ( in_array( $gh_view, array( 'edit', 'schedule', 'promote', 'event', 'thanks' ), true ) ? $gh_view : 'list' ) . '.php';
+					include GH_DIR . 'templates/coord-' . ( in_array( $gh_view, array( 'edit', 'schedule', 'promote', 'event', 'thanks', 'tshirts' ), true ) ? $gh_view : 'list' ) . '.php';
 				}
 				?>
 			</div>

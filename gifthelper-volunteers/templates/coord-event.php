@@ -18,6 +18,7 @@ $gh_err = function ( $k ) use ( $gh_e ) {
 $gh_fields = $gh_old ? ( isset( $gh_old['field'] ) && is_array( $gh_old['field'] ) ? $gh_old['field'] : array() ) : $e['settings']['fields'];
 $gh_custom = $gh_old ? ( isset( $gh_old['custom'] ) && is_array( $gh_old['custom'] ) ? array_values( $gh_old['custom'] ) : array() ) : array_values( (array) $e['settings']['custom'] );
 $gh_minors = $gh_old ? ( $gh_old['minors'] ?? 'guardian' ) : $e['settings']['minors'];
+$gh_sizes  = $gh_old ? ( isset( $gh_old['tshirt_sizes'] ) && is_array( $gh_old['tshirt_sizes'] ) ? array_map( 'strval', $gh_old['tshirt_sizes'] ) : array() ) : GH_Form::tshirt_sizes( $e );
 $gh_theme  = $gh_old ? ( $gh_old['theme'] ?? 'rotary' ) : $e['theme'];
 ?>
 <?php if ( 'live' === $e['status'] && ! $e['over'] ) : ?>
@@ -143,7 +144,18 @@ $gh_theme  = $gh_old ? ( $gh_old['theme'] ?? 'rotary' ) : $e['theme'];
 					<?php foreach ( array( 'off', 'optional', 'required' ) as $m ) : ?>
 						<td><input type="radio" name="field[<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $m ); ?>" <?php checked( $cur, $m ); ?> aria-label="<?php echo esc_attr( $f[0] . ': ' . $m ); ?>"></td>
 					<?php endforeach; ?>
-					</tr>
+									</tr>
+									<?php if ( 'tshirt' === $k ) : ?>
+										<tr class="gh-sizes" data-gh-sizes <?php echo 'off' === $cur ? 'hidden' : ''; ?>><td colspan="4">
+											<span class="gh-group__label">T-shirt sizes you can offer <span class="gh-hint">Untick sizes you don't have</span></span>
+											<span class="gh-sizes__list">
+											<?php foreach ( GH_Config::tshirt_sizes() as $sz ) : ?>
+												<label class="gh-inline"><input type="checkbox" name="tshirt_sizes[]" value="<?php echo esc_attr( $sz ); ?>" <?php checked( in_array( $sz, $gh_sizes, true ) ); ?>> <?php echo esc_html( $sz ); ?></label>
+											<?php endforeach; ?>
+											</span>
+											<?php echo $gh_err( 'tshirt_sizes' ); // phpcs:ignore ?>
+										</td></tr>
+									<?php endif; ?>
 				<?php endforeach; ?>
 				</tbody>
 			</table>
