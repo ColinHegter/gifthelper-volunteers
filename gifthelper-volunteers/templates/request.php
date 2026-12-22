@@ -28,7 +28,7 @@ include GH_DIR . 'templates/parts/head.php';
 	<section class="gh-coord__band">
 		<div class="gh-wrap">
 			<h1>Request a volunteer page</h1>
-			<p>For Rotary, Rotaract and Interact clubs in District 9370</p>
+			<p>Free for all Rotary, Rotaract and Interact clubs in District 9370</p>
 		</div>
 	</section>
 

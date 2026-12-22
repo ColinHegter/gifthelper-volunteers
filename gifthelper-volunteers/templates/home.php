@@ -81,7 +81,7 @@ include GH_DIR . 'templates/parts/head.php';
 		<div class="gh-wrap gh-clubs-cta__inner">
 			<div>
 				<h2>Is your Rotary club running an event?</h2>
-				<p>Any Rotary, Rotaract or Interact club in District 9370 can get its own volunteer page with online sign-up, rosters and ready-made WhatsApp messages.</p>
+				<p>Any Rotary, Rotaract or Interact club in District 9370 can get its own volunteer page with online sign-up, rosters and ready-made WhatsApp messages. It's free for all Rotary, Rotaract and Interact clubs in District 9370.</p>
 			</div>
 			<a class="gh-btn gh-btn--gold" href="<?php echo esc_url( home_url( '/new-event' ) ); ?>">Request a volunteer page</a>
 		</div>
