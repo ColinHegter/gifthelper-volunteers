@@ -1,20 +1,25 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
-		"title": "Gift Helper version 2 – staging",
+		"title": "Gift Helper – review copy for District 9370",
 		"description": "A private test copy of gifthelper.co.za version 2 with sample clubs, events and volunteers. Emails are kept, not sent.",
 		"author": "ColinHegter"
 	},
-	"landingPage": "/",
+	"landingPage": "/review",
 	"preferredVersions": { "php": "8.3", "wp": "latest" },
 	"features": { "networking": true },
-	"login": true,
+	"login": false,
 	"steps": [
 		{ "step": "setSiteOptions", "options": { "permalink_structure": "/%postname%/", "blogname": "Gift Helper (staging)", "timezone_string": "Africa/Johannesburg" } },
 		{
 			"step": "writeFile",
 			"path": "/wordpress/wp-content/mu-plugins/gh-staging-mail.php",
 			"data": { "resource": "url", "url": "https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2-multi-event/staging/mail-viewer.php" }
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/gh-staging-review.php",
+			"data": { "resource": "url", "url": "https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2-multi-event/staging/review.php" }
 		},
 		{
 			"step": "installPlugin",

@@ -74,7 +74,7 @@ $days = function ( $from, $n ) {
 };
 
 // Clubs.
-$wpdb->insert( $t( 'clubs' ), array( 'name' => 'Rotary Club of Kloof', 'slug' => 'kloof', 'logo_url' => $url . 'assets/logo-blue-gold.png', 'next_seq' => 3, 'created_at' => $now ) );
+$wpdb->insert( $t( 'clubs' ), array( 'name' => 'Rotary Club of Kloof', 'slug' => 'kloof', 'logo_url' => $url . 'assets/logo-blue-gold.png', 'next_seq' => 4, 'created_at' => $now ) );
 $kloof = (int) $wpdb->insert_id;
 $wpdb->insert( $t( 'clubs' ), array( 'name' => 'Rotary Club of Hillcrest', 'slug' => 'hillcrest', 'logo_url' => $url . 'assets/district-logo.png', 'next_seq' => 3, 'created_at' => $now ) );
 $hill = (int) $wpdb->insert_id;
@@ -148,6 +148,39 @@ foreach ( array( $dev, $fay, $eve2 ) as $p ) {
 	$signup( $fr, $p, array( $fr_s[0] ), array( $fr_s[0] ), true );
 }
 $wpdb->update( $t( 'signups' ), array( 'attended' => 1, 'thanked_at' => '2026-09-26 09:00:00', 'badge_no' => 1 ), array( 'event_id' => $fr ) );
+
+// 4. A three-day event with 20 made-up volunteers, to show the volunteer list and the PDF schedule.
+$food = gmdate( 'Y-m-d', strtotime( 'thursday', strtotime( '+80 days' ) ) );
+list( $fd, $fd_s ) = $make_event(
+	$kloof, 'kloof3', 'Community Food Drive', 'Kloof Library Hall', 'Kloof',
+	'Collect and pack food parcels for local families. Help for one shift or for all three days.',
+	'', 'rotary',
+	array( array( 'Volunteer', '', $days( $food, 3 ), array( array( 'Morning', '09:00', '12:00', 4 ), array( 'Midday', '12:00', '15:00', 4 ), array( 'Afternoon', '15:00', '18:00', 4 ) ) ) ),
+	array( 'gender' => 'off', 'notes' => 'optional' ), 'guardian', array( 'Colin Hegter', 'colin@example.com', '082 000 0000' )
+);
+$names = array( 'Thandi Example', 'Peter Sample', 'Nomsa Test', 'Anil Example', 'Grace Sample', 'Johan Test', 'Zanele Example', 'Mark Sample', 'Priya Test', 'Lindiwe Example', 'Susan Sample', 'Themba Test', 'Fatima Example', 'David Sample', 'Ayanda Test', 'Karen Example', 'Sipho Sample', 'Megan Test', 'Ravi Example', 'Joyce Sample' );
+$plan  = array( array( 0, 3 ), array( 0, 6 ), array( 1, 4 ), array( 0, 7 ), array( 2, 3 ), array( 1, 6 ), array( 3, 4 ), array( 0, 6 ), array( 1, 7 ), array( 3, 6 ), array( 2, 4 ), array( 7, 8 ), array( 1, 2 ), array( 4, 7 ), array( 2, 6 ), array( 5 ), array( 0, 5 ), array( 3, 8 ), array( 8 ), array( 7 ) );
+foreach ( $names as $i => $n ) {
+	list( $f, $l ) = explode( ' ', $n );
+	$slots         = array();
+	foreach ( $plan[ $i ] as $x ) {
+		$slots[] = $fd_s[ $x ];
+	}
+	$conf = 5 !== $i % 6;
+	$pid  = $person( $f, $l, strtolower( $f . '.' . $l ) . '@example.com', '31-60', '', 'any' );
+	$signup( $fd, $pid, $slots, $conf ? $slots : array(), $conf && $i % 4 );
+}
+
+// A finished thank-you letter for the gift wrapping, so it can be sent straight away.
+GH_Events::save_settings(
+	$gw,
+	array(
+		'thanks' => array(
+			'subject' => 'Thank you for helping at {event}',
+			'body'    => "Dear {first_name},\n\nThank you so much for volunteering at {event}. Your time made a real difference, and we couldn't have done it without you.\n\nYou helped on:\n{shifts}\n\nEvery donation goes to our projects that help people in need in our local community.\n\nWe hope to see you again at a future Rotary event.\n\nWith warm thanks,\n{contact_name}\n{club}",
+		),
+	)
+);
 
 // A request waiting for approval, from a club that isn't on the site yet.
 $beach = gmdate( 'Y-m-d', strtotime( '+60 days' ) );
