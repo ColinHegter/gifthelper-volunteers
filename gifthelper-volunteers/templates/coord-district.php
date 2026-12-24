@@ -15,6 +15,10 @@ $gh_durl    = function ( array $args = array() ) {
 	return add_query_arg( array_merge( array( 'gh' => 'coordinators', 'view' => 'district' ), $args ), home_url( '/' ) );
 };
 
+if ( isset( $_GET['partner'] ) && GH_Partners::get( absint( $_GET['partner'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+	include GH_DIR . 'templates/coord-partners.php';
+	return;
+}
 if ( $gh_review ) :
 	$r     = $gh_review['settings']['request'];
 	$slug  = $gh_review['club_id'] ? $gh_review['club']['slug'] : GH_Events::suggest_club_slug( $gh_review['club']['name'] );
@@ -184,6 +188,8 @@ endif;
 	</form>
 </div>
 <?php endif; ?>
+
+<?php include GH_DIR . 'templates/coord-partners.php'; ?>
 
 <h3 class="gh-coord__h">Find or delete a person's data</h3>
 <p class="gh-muted">When someone asks what we hold about them, or asks to be deleted (POPIA), search here. Deleting removes the person and all their sign-ups for every event, permanently.</p>

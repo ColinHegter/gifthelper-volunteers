@@ -1,6 +1,6 @@
 # Gift Helper – Rotary District 9370 volunteer sign-up (WordPress plugin)
 
-Version 2.0.0. Rotary clubs in District 9370 request a volunteer page for an event, a District admin approves it, and the event gets its own short web address (`gifthelper.co.za/kloof1`, `gifthelper.co.za/hillcrest2` …) with online sign-up, rosters, emails and promotion tools.
+Version 2.1.0. Rotary clubs in District 9370 request a volunteer page for an event, a District admin approves it, and the event gets its own short web address (`gifthelper.co.za/kloof1`, `gifthelper.co.za/hillcrest2` …) with online sign-up, rosters, emails and promotion tools.
 
 ## Pages
 
@@ -54,6 +54,13 @@ Once a shift has finished, the coordinator area shows the **Thank volunteers** t
 - A badge is earned when the club has marked the person as **Helped**, the event is over, and the thank-you email has gone out. The email carries the badge and says what the next one is. The row is then locked.
 - Badges count across all clubs. Coordinators see the badge next to a volunteer's name (and in the Excel download) only if the volunteer agreed to hear about future events.
 - Code: `includes/class-gh-badges.php`; images in `assets/badges`. Stored on the sign-up: `attended` (empty = not marked) and `badge_no`.
+
+## Thank-you partners (version 2.1.0)
+
+- `/partners` explains the programme and lists the partners with the rules of each offer. `/become-a-partner` is the form for a company to register interest, with or without an offer in mind. It promises no exposure or other return.
+- Each form is emailed to the District admin address, and the sender gets a copy. District tab → **Partners**: open a company, enter the agreed offer and rules, tick that it agreed in writing, and show it on the page. Nothing shows before that. An offer drops off after its last day; the company stays listed as a supporter.
+- Not built yet: giving voucher codes to volunteers, and counting how many are left.
+- Code: `includes/class-gh-partners.php`; templates `partners.php`, `partner-form.php`, `coord-partners.php`, `parts/partner-fields.php`.
 
 ## People and past events
 

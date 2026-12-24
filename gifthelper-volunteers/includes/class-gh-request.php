@@ -121,7 +121,7 @@ class GH_Request {
 		return '<input type="hidden" name="keep_' . esc_attr( $name ) . '" value="' . (int) $id . '.' . esc_attr( substr( wp_hash( 'gh-keep-' . $name . '-' . (int) $id ), 0, 16 ) ) . '">';
 	}
 
-	private static function kept( array $in, $name ) {
+	public static function kept( array $in, $name ) {
 		$v = isset( $in[ 'keep_' . $name ] ) ? (string) $in[ 'keep_' . $name ] : '';
 		if ( ! preg_match( '/^(\d+)\.([a-z0-9]{16})$/', $v, $m ) ) {
 			return 0;

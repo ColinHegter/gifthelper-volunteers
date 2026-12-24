@@ -1,7 +1,7 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
-		"title": "Gift Helper version 2 – staging",
+		"title": "Gift Helper version 2.1 – staging",
 		"description": "A private test copy of gifthelper.co.za version 2 with sample clubs, events and volunteers. Emails are kept, not sent.",
 		"author": "ColinHegter"
 	},
@@ -14,14 +14,14 @@
 		{
 			"step": "writeFile",
 			"path": "/wordpress/wp-content/mu-plugins/gh-staging-mail.php",
-			"data": { "resource": "url", "url": "https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2-multi-event/staging/mail-viewer.php" }
+			"data": { "resource": "url", "url": "https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2.1-partners/staging/mail-viewer.php" }
 		},
 		{
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "git:directory",
 				"url": "https://github.com/ColinHegter/gifthelper-volunteers",
-				"ref": "v2-multi-event",
+				"ref": "v2.1-partners",
 				"refType": "branch",
 				"path": "gifthelper-volunteers"
 			},
@@ -30,7 +30,7 @@
 		{
 			"step": "writeFile",
 			"path": "/wordpress/gh-staging-seed.php",
-			"data": { "resource": "url", "url": "https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2-multi-event/staging/seed.php" }
+			"data": { "resource": "url", "url": "https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2.1-partners/staging/seed.php" }
 		},
 		{ "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user( 1 ); require '/wordpress/gh-staging-seed.php';" }
 	]

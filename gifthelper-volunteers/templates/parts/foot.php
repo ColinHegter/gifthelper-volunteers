@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 				<p class="gh-footer__small">&copy; <?php echo esc_html( GH_Config::now()->format( 'Y' ) ); ?> Rotary District 9370 ·
 					<a href="<?php echo esc_url( home_url( '/' ) ); ?>">All volunteer opportunities</a> ·
 					<a href="<?php echo esc_url( home_url( '/new-event' ) ); ?>">Rotary clubs: request a volunteer page</a> ·
+					<a href="<?php echo esc_url( home_url( '/partners' ) ); ?>">Partners</a> ·
 					<a href="<?php echo esc_url( add_query_arg( 'gh', 'coordinators', home_url( '/' ) ) ); ?>">Coordinator login</a></p>
 			</div>
 		</div>

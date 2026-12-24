@@ -110,6 +110,11 @@ include GH_DIR . 'templates/parts/head.php';
 		'thanksnone'    => array( 'err', 'Nothing was sent: nobody marked "Helped" is still waiting for a thank-you. Mark who helped in step 1 first.' ),
 		'thanksearly'   => array( 'err', 'Saved, but not sent: this event still has shifts to come. Thank-you emails and badges go out once the whole event is over.' ),
 		'thanked'       => array( $gh_f ? 'err' : 'ok', 'Sent ' . $gh_n . ' thank-you email' . ( 1 === $gh_n ? '' : 's' ) . ', each with a badge.' . ( $gh_f ? ' ' . $gh_f . ' could not be sent.' : '' ) . ( $gh_left ? ' ' . $gh_left . ' still to send: click the button again.' : '' ) ),
+		'partnersaved'  => array( 'ok', 'Saved. The company isn\'t shown on the partners page yet.' ),
+		'partnershown'  => array( 'ok', 'Saved. The company now shows on the partners page.' ),
+		'partnerhidden' => array( 'ok', 'The company no longer shows on the partners page.' ),
+		'partnerdeleted'=> array( 'ok', 'The company and its details have been deleted.' ),
+		'partnergone'   => array( 'err', 'That company could not be found. It may have been deleted.' ),
 		'deletetype'    => array( 'err', 'Nothing was deleted. Type DELETE in the box to confirm.' ),
 		'persondeleted' => array( 'ok', 'The person and all their sign-ups have been permanently deleted.' ),
 		'sent_all'      => array(

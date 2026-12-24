@@ -619,3 +619,28 @@ html:has(.gh-page--full) { scroll-behavior: smooth; }
 .gh-tshirt-x td, .gh-tshirt-x th { text-align: center; }
 .gh-tshirt-x td:first-child, .gh-tshirt-x th:first-child { text-align: left; }
 .gh-tshirt-x tr.is-total td, .gh-tshirt-x td.is-total { font-weight: 800; background: #eef4ff; }
+
+/* Partners */
+.gh-pbadges { padding-top: 34px; text-align: center; }
+.gh-pbadges__row { list-style: none; margin: 24px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px 12px; }
+.gh-pbadges__row li { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.35; }
+.gh-pbadges__row img { width: 96px; height: 96px; margin-bottom: 6px; }
+.gh-pbadges__row strong { color: var(--gh-blue); }
+.gh-pbadges__row small { color: var(--gh-muted); }
+.gh-partners { padding-top: 44px; padding-bottom: 50px; }
+.gh-partners > .gh-section-title { text-align: center; margin-bottom: 24px; }
+.gh-plist { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 360px)); justify-content: center; align-items: start; gap: 22px; margin-bottom: 22px; }
+.gh-pcard > p { margin: 10px 0 0; }
+.gh-about--plain .gh-about__card::before, .gh-about--plain .gh-about__card::after { display: none; }
+.gh-pcard { background: #fff; border: 1px solid var(--gh-line); border-top: 6px solid var(--gh-gold); border-radius: 16px; padding: 22px 24px; box-shadow: 0 10px 26px rgba(15,47,99,.1); }
+.gh-pcard__top { display: flex; flex-direction: column; gap: 10px; }
+.gh-pcard__logo { max-width: 180px; max-height: 70px; object-fit: contain; object-position: left; }
+.gh-pcard h3 { margin: 0; font-size: 1.2rem; color: var(--gh-blue); }
+.gh-pcard h3 a { color: inherit; }
+.gh-pcard h4 { margin: 14px 0 4px; font-size: .95rem; color: var(--gh-blue); }
+.gh-pcard ul { margin: 0; padding-left: 1.2em; font-size: .93rem; }
+.gh-pcard__offer { display: flex; align-items: center; gap: 14px; margin: 14px 0 10px; }
+.gh-pcard__offer img { flex: none; width: 72px; height: 72px; }
+.gh-pcard__offer p { margin: 0; font-size: 1.1rem; line-height: 1.3; }
+.gh-form [hidden] { display: none !important; }
+@media (max-width: 700px) { .gh-pbadges__row { grid-template-columns: repeat(2, 1fr); } }

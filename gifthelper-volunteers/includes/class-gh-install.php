@@ -11,6 +11,7 @@
  *   gh_signups        A person's sign-up for one event.
  *   gh_signup_shifts  Shifts a sign-up is available for (avail) and booked for (confirmed).
  *   gh_appeals        Which past volunteers were sent an appeal for which event.
+ *   gh_partners       Companies interested in, or taking part in, the thank-you partner programme.
  * The version 1 table gh_volunteers is left as it was, as a backup.
  */
 
@@ -190,6 +191,37 @@ class GH_Install {
 			person_id bigint(20) unsigned NOT NULL,
 			sent_at datetime NOT NULL,
 			PRIMARY KEY  (event_id,person_id)
+		) {$c};"
+		);
+
+		dbDelta(
+			'CREATE TABLE ' . self::t( 'partners' ) . " (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			status varchar(20) NOT NULL DEFAULT 'pending',
+			company varchar(150) NOT NULL,
+			website varchar(255) NOT NULL DEFAULT '',
+			logo_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			contact_name varchar(100) NOT NULL DEFAULT '',
+			position varchar(100) NOT NULL DEFAULT '',
+			contact_email varchar(190) NOT NULL DEFAULT '',
+			contact_phone varchar(40) NOT NULL DEFAULT '',
+			message text NULL,
+			offer_title varchar(150) NOT NULL DEFAULT '',
+			offer_details text NULL,
+			badge_level tinyint(3) unsigned NOT NULL DEFAULT 0,
+			quantity int(11) NOT NULL DEFAULT 0,
+			area_type varchar(10) NOT NULL DEFAULT 'national',
+			area_text varchar(200) NOT NULL DEFAULT '',
+			starts_on date NULL,
+			ends_on date NULL,
+			provider varchar(150) NOT NULL DEFAULT '',
+			limits text NULL,
+			own_codes varchar(10) NOT NULL DEFAULT '',
+			admin_note text NULL,
+			created_at datetime NOT NULL,
+			approved_at datetime NULL,
+			PRIMARY KEY  (id),
+			KEY status (status)
 		) {$c};"
 		);
 	}

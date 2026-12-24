@@ -391,6 +391,16 @@ class GH_Coordinators {
 				self::done( array( 'gh_msg' => 'd_close' === $action ? 'closed' : 'reopened', 'view' => 'district' ) );
 				break;
 
+			case 'd_partner_save':
+			case 'd_partner_show':
+			case 'd_partner_hide':
+			case 'd_partner_delete':
+				$res = GH_Partners::admin_action( $action, $id, $in );
+				if ( $res ) {
+					self::done( $res + array( 'view' => 'district' ) );
+				}
+				break; // Errors: show the form again.
+
 			case 'd_coordinator':
 				$email = sanitize_email( (string) ( $in['email'] ?? '' ) );
 				$club  = GH_Events::club( absint( $in['club'] ?? 0 ) );

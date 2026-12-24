@@ -420,6 +420,46 @@ class GH_Mailer {
 		self::send( $e['contact_email'], $subject, self::layout( $subject, $body, $e['club']['logo'], $e['club']['name'] ), $text, '', GH_Config::get( 'admin_email' ) );
 	}
 
+	/** What a company sent on the partner form, as text. */
+	private static function partner_text( array $p ) {
+		$t = 'Company:   ' . $p['company'] . ( $p['website'] ? ' (' . $p['website'] . ')' : '' ) . "\n"
+			. 'Contact:   ' . implode( ', ', array_filter( array( $p['contact_name'] . ( $p['position'] ? ' (' . $p['position'] . ')' : '' ), $p['contact_email'], $p['contact_phone'] ) ) ) . "\n";
+		if ( '' !== (string) $p['message'] ) {
+			$t .= "\nMessage:\n" . $p['message'] . "\n";
+		}
+		if ( '' !== $p['offer_title'] ) {
+			$rules = GH_Partners::rules( $p );
+			if ( ! $p['badge_level'] ) {
+				$rules[0] = 'Badge not decided yet';
+			}
+			$t .= "\nOffer:     " . $p['offer_title'] . "\n" . ( $p['offer_details'] ? $p['offer_details'] . "\n" : '' ) . '- ' . implode( "\n- ", $rules ) . "\n";
+			if ( $p['own_codes'] ) {
+				$t .= '- Can issue single-use codes: ' . GH_Partners::code_answers()[ $p['own_codes'] ] . "\n";
+			}
+		} else {
+			$t .= "\nNo offer yet: they'd like to hear more.\n";
+		}
+		return $t;
+	}
+
+	public static function partner_interest( array $p ) {
+		$to = GH_Config::get( 'admin_email' );
+		if ( is_email( $to ) ) {
+			self::send_text( $to, 'Partner interest: ' . $p['company'], "A company has registered interest in the Gift Helper partner programme.\n\n" . self::partner_text( $p ) . "\nOpen it here (log in first): " . add_query_arg( array( 'gh' => 'coordinators', 'view' => 'district', 'partner' => $p['id'] ), home_url( '/' ) ) . "\n", $p['contact_email'] );
+		}
+	}
+
+	public static function partner_received( array $p ) {
+		$subject = 'Thank you for your interest in Gift Helper';
+		$body    = self::h1( 'Thank you, ' . esc_html( strtok( $p['contact_name'], ' ' ) ) . '!' )
+			. self::p( 'Thank you for ' . esc_html( $p['company'] ) . '\'s interest in helping us launch and grow Gift Helper, a new initiative to encourage more people to volunteer in their communities.' )
+			. self::p( 'We\'ll be in touch to talk about how your company could help. Nothing will be published until we\'ve agreed it with you in writing.' )
+			. self::box( '<strong style="color:' . self::BLUE . ';">What you sent us</strong><br>' . nl2br( esc_html( self::partner_text( $p ) ) ) )
+			. self::p( 'Questions? Just reply to this email.', true );
+		$text    = "Thank you!\n\nThank you for {$p['company']}'s interest in helping us launch and grow Gift Helper, a new initiative to encourage more people to volunteer in their communities.\n\nWe'll be in touch to talk about how your company could help. Nothing will be published until we've agreed it with you in writing.\n\nWhat you sent us:\n" . self::partner_text( $p ) . "\nQuestions? Just reply to this email.\n";
+		self::send( $p['contact_email'], $subject, self::layout( $subject, $body ), $text, '', GH_Config::get( 'admin_email' ) );
+	}
+
 	/** A District admin added a coordinator to a club. */
 	public static function coordinator_added( array $club, array $user ) {
 		list( $u, $created ) = $user;

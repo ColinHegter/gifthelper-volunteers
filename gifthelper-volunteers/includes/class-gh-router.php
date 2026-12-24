@@ -4,6 +4,8 @@
  *   /                 District 9370 home page with current events
  *   /kloof1           an event's sign-up page (club letters + number)
  *   /new-event        form for a Rotary club to request an event page
+ *   /partners         thank-you partner programme, partners and offers
+ *   /become-a-partner form for a company to register interest
  *   /?gh=unsub        stop appeal emails (link in each appeal)
  *   /?gh=coordinators coordinator area (GH_Coordinators)
  *   /r/xxxxxx         public roster PDF (GH_Public_Roster)
@@ -36,7 +38,7 @@ class GH_Router {
 			return true;
 		}
 		$path = self::path();
-		return '/' === $path || '/new-event' === strtolower( $path ) || (bool) preg_match( '#^/[A-Za-z]{3,16}[0-9]{1,4}$#', $path );
+		return '/' === $path || in_array( strtolower( $path ), array( '/new-event', '/partners', '/become-a-partner' ), true ) || (bool) preg_match( '#^/[A-Za-z]{3,16}[0-9]{1,4}$#', $path );
 	}
 
 	/** Request path relative to the site, e.g. "/kloof1". */
@@ -67,6 +69,16 @@ class GH_Router {
 		$path = self::path();
 		if ( '/new-event' === strtolower( $path ) ) {
 			self::request();
+		}
+		if ( '/partners' === strtolower( $path ) ) {
+			self::show( 'partners', 'templates/partners.php' );
+		}
+		if ( '/become-a-partner' === strtolower( $path ) ) {
+			self::nocache();
+			if ( 'POST' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : '' ) && ! empty( $_POST['gh_partner'] ) ) { // phpcs:ignore
+				GH_Partners::handle_post();
+			}
+			self::show( 'partner-form', 'templates/partner-form.php' );
 		}
 		if ( preg_match( '#^/([A-Za-z]{3,16}[0-9]{1,4})$#', $path, $m ) ) {
 			$e = GH_Events::by_slug( strtolower( $m[1] ) );

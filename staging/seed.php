@@ -164,6 +164,17 @@ GH_Events::create_request(
 	0
 );
 
+// Made-up partners, to show how the partners page looks.
+foreach ( array(
+	array( 'live', 'Sample Coffee Company', 'Free coffee', 'A regular hot drink at any of our coffee shops.', 1, 0, 'national', '', '2027-01-15', '2027-06-30', '', "One per volunteer", 'yes', '' ),
+	array( 'live', 'Sample Supermarkets', 'R50 grocery voucher', 'For your next online order.', 5, 200, 'national', '', '2027-02-01', '2027-07-31', 'Sample Foods', "Minimum order R300\nNot for alcohol or tobacco", 'yes', '' ),
+	array( 'live', 'Sample Mountain Lodge', '40% off a weekend stay', 'Two nights for two people sharing.', 5, 20, 'province', 'KwaZulu-Natal', '2027-03-01', '2027-11-30', '', "Over 18s only\nNot valid in school holidays\nBooking essential", 'yes', '' ),
+	array( 'live', 'Sample Hardware', '', '', 0, 0, 'national', '', null, null, '', '', '', '' ),
+	array( 'pending', 'Sample Pharmacies', '', '', 0, 0, 'national', '', null, null, '', '', '', 'We like the idea and would like to know how we could help launch it.' ),
+) as $x ) {
+	$wpdb->insert( $t( 'partners' ), array( 'status' => $x[0], 'company' => $x[1], 'contact_name' => 'Sam Sample', 'contact_email' => 'sam@example.com', 'offer_title' => $x[2], 'offer_details' => $x[3], 'badge_level' => $x[4], 'quantity' => $x[5], 'area_type' => $x[6], 'area_text' => $x[7], 'starts_on' => $x[8], 'ends_on' => $x[9], 'provider' => $x[10], 'limits' => $x[11], 'own_codes' => $x[12], 'message' => $x[13], 'created_at' => $now ) );
+}
+
 // Coordinator logins (test passwords for this staging copy only).
 foreach ( array( array( 'kloof', 'kloof-staging', 'kloof@example.com', 'Kloof Coordinator', $kloof ), array( 'hillcrest', 'hillcrest-staging', 'hillcrest@example.com', 'Pat Marshal', $hill ) ) as $u ) {
 	$uid = wp_insert_user( array( 'user_login' => $u[0], 'user_pass' => $u[1], 'user_email' => $u[2], 'display_name' => $u[3], 'first_name' => strtok( $u[3], ' ' ), 'role' => 'gh_coordinator' ) );

@@ -3,7 +3,7 @@
  * Plugin Name:       Gift Helper – Rotary Volunteer Sign-up
  * Plugin URI:        https://www.gifthelper.co.za
  * Description:       Volunteer sign-up for Rotary District 9370 events. Clubs request an event page, the District approves it, and each event gets its own short address (e.g. /kloof1) with roles, shifts, a roster, confirmation emails and appeals to past volunteers.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Author:            Rotary District 9370
  * Requires at least: 5.8
  * Requires PHP:      7.4
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GH_VERSION', '2.0.0' );
+define( 'GH_VERSION', '2.1.0' );
 define( 'GH_FILE', __FILE__ );
 define( 'GH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GH_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ require_once GH_DIR . 'includes/class-gh-mailer.php';
 require_once GH_DIR . 'includes/class-gh-promo.php';
 require_once GH_DIR . 'includes/class-gh-form.php';
 require_once GH_DIR . 'includes/class-gh-request.php';
+require_once GH_DIR . 'includes/class-gh-partners.php';
 require_once GH_DIR . 'includes/class-gh-router.php';
 require_once GH_DIR . 'includes/class-gh-xlsx.php';
 require_once GH_DIR . 'includes/class-gh-roster-pdf.php';
