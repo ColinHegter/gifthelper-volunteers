@@ -16,8 +16,9 @@ if ( 'district' !== $gh_view && $e && 'live' !== $e['status'] && 'closed' !== $e
 $gh_doc_title = 'Coordinator area – Gift Helper';
 $gh_meta      = '<meta name="robots" content="noindex, nofollow">';
 $gh_theme     = 'rotary';
-$gh_logo      = $e && $e['club']['logo'] ? $e['club']['logo'] : GH_URL . 'assets/district-logo.png';
-$gh_logo_alt  = $e ? $e['club']['name'] : 'Rotary District 9370';
+$gh_own       = $e && 'district' !== $gh_view; // The District tab carries the District's own name and logo.
+$gh_logo      = $gh_own && $e['club']['logo'] ? $e['club']['logo'] : GH_URL . 'assets/district-logo.png';
+$gh_logo_alt  = $gh_own ? $e['club']['name'] : 'Rotary District 9370';
 $gh_cta_url   = $gh_user->exists() ? wp_logout_url( add_query_arg( 'gh', 'coordinators', home_url( '/' ) ) ) : home_url( '/' );
 $gh_cta_label = $gh_user->exists() ? 'Log out' : 'Back to the home page';
 include GH_DIR . 'templates/parts/head.php';
@@ -25,7 +26,7 @@ include GH_DIR . 'templates/parts/head.php';
 	<section class="gh-coord gh-coord__band">
 		<div class="gh-wrap">
 			<h1>Coordinator area</h1>
-			<p><?php echo $e ? esc_html( $e['club']['name'] ) : 'Gift Helper · Rotary District 9370'; ?></p>
+			<p><?php echo $gh_own ? esc_html( $e['club']['name'] ) : 'Gift Helper · Rotary District 9370'; ?></p>
 		</div>
 	</section>
 
