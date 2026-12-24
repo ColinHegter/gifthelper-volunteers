@@ -43,6 +43,13 @@ add_action(
 		}
 		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ); // phpcs:ignore
 		$base = (string) wp_parse_url( home_url(), PHP_URL_PATH );
+		// Browsers block PDFs inside Playground's frame, so draw the real PDF on a page instead.
+		if ( preg_match( '#^/r/([a-z0-9]{4,12})/?$#i', substr( $path, strlen( $base ) ), $m ) && ! isset( $_GET['raw'] ) ) { // phpcs:ignore
+			status_header( 200 );
+			nocache_headers();
+			gh_stage_pdf( home_url( '/r/' . $m[1] . '?raw=1' ) );
+			exit;
+		}
 		if ( '/review' === rtrim( substr( $path, strlen( $base ) ), '/' ) ) {
 			status_header( 200 );
 			nocache_headers();
@@ -52,6 +59,31 @@ add_action(
 	},
 	0
 );
+
+/** Shows a PDF as pictures, one per page. */
+function gh_stage_pdf( $url ) {
+	header( 'Content-Type: text/html; charset=UTF-8' );
+	?><!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shift schedule (PDF) – review copy</title>
+	<style>body{margin:0;background:#e9ecf3;font:15px/1.5 Arial,sans-serif;color:#1f2a44}.note{text-align:center;margin:14px 16px}canvas{display:block;width:calc(100% - 24px);max-width:900px;height:auto;margin:0 auto 24px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}</style></head><body>
+	<p class="note" id="n">Making the PDF…</p><div id="p"></div>
+	<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
+	<script>
+	(async function(){
+		var n=document.getElementById('n');
+		try{
+			var data=await (await fetch(<?php echo wp_json_encode( $url ); ?>,{credentials:'same-origin'})).arrayBuffer();
+			var w=await (await fetch('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js')).blob();
+			pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(w);
+			var d=await pdfjsLib.getDocument({data:data}).promise;
+			for(var i=1;i<=d.numPages;i++){var g=await d.getPage(i),v=g.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;document.getElementById('p').appendChild(c);await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;}
+			n.textContent='This is the PDF volunteers see when they tap the club’s WhatsApp link.';
+		}catch(e){n.textContent='The PDF can’t be shown in this test copy. On the real site it opens as usual.';}
+	})();
+	</script>
+	<?php
+	wp_footer();
+	echo '</body></html>';
+}
 
 /** The start page. */
 function gh_stage_review() {
@@ -121,7 +153,7 @@ function gh_stage_review() {
 	</div></div>
 	<svg class="gh-hero__edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30c120 20 240 30 360 18S600 0 720 6s240 40 360 42 240-18 360-24v36z"/></svg></section>
 	<div class="rv"><div class="gh-wrap">
-		<p style="margin:0 0 24px"><strong>The events, requests and volunteers are samples,</strong> and clubs are named only as examples. To come back to this page, press <strong>Guide</strong> in the red bar.</p>
+		<p style="margin:0 0 24px"><strong>The events, requests and volunteers are samples,</strong> and clubs are named only as examples. To come back to this page, press <strong>Guide</strong> in the red bar at the top.</p>
 		<?php foreach ( $steps as $s ) : ?>
 			<section class="rv-set"><h2><?php echo esc_html( $s[0] ); ?></h2>
 				<?php foreach ( $s[2] as $r ) : ?>
@@ -133,7 +165,7 @@ function gh_stage_review() {
 		<?php endforeach; ?>
 		<section class="rv-set"><h2>Coming next: sponsors’ thank-you offers</h2>
 			<div class="rv-row"><div><h3>See the partners page</h3><p>Companies can thank volunteers with offers linked to the badges. This opens a second copy, with made-up companies.</p></div>
-			<a class="gh-btn gh-btn--small gh-btn--gold" target="_blank" rel="noopener" href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2.1-partners/staging/blueprint.json&amp;url=/partners">Open the preview</a></div>
+			<a class="gh-btn gh-btn--small gh-btn--gold" target="_blank" rel="noopener" href="https://playground.wordpress.net/?mode=seamless&amp;blueprint-url=https://raw.githubusercontent.com/ColinHegter/gifthelper-volunteers/v2.1-partners/staging/blueprint.json&amp;url=/partners">Open the preview</a></div>
 		</section>
 		<section class="rv-ask"><h2>What we’re asking the District to approve</h2>
 			<ul><li>The concept: one volunteer programme for all our clubs</li><li>Continued use of the District’s name and logo</li><li>A trial period, with a report back</li><li>Sending it to all the clubs</li></ul>
@@ -154,7 +186,7 @@ add_action(
 		$u   = wp_get_current_user();
 		$who = ! $u->exists() ? 'visitor' : ( user_can( $u, 'manage_options' ) ? 'district' : 'club' );
 		$l   = array( 'visitor' => array( 'Volunteer', '/' ), 'club' => array( 'Club', '/?gh=coordinators' ), 'district' => array( 'District', '/?gh=coordinators&view=district' ) );
-		echo '<style>body{padding-bottom:56px}.gh-stagebar{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c8102e;color:#fff;font:600 14px/1.3 Arial,sans-serif;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:center;padding:8px 12px}.gh-stagebar a{color:#fff;text-decoration:underline;padding:4px 2px}.gh-stagebar a.on{background:#fff;color:#c8102e;text-decoration:none;border-radius:6px;padding:4px 8px}@media(max-width:600px){.gh-stagebar{gap:2px 9px;font-size:13px;padding:6px}.gh-stagebar .x{display:none}}@media print{.gh-stagebar{display:none!important}}</style>';
+		echo '<style>body{padding-top:44px}.gh-stagebar{position:fixed;left:0;right:0;top:0;z-index:99999;background:#c8102e;color:#fff;font:600 14px/1.3 Arial,sans-serif;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:center;padding:8px 12px}.gh-stagebar a{color:#fff;text-decoration:underline;padding:4px 2px}.gh-stagebar a.on{background:#fff;color:#c8102e;text-decoration:none;border-radius:6px;padding:4px 8px}@media(max-width:600px){.gh-stagebar{gap:2px 9px;font-size:13px;padding:6px}.gh-stagebar .x{display:none}}@media print{.gh-stagebar{display:none!important}}</style>';
 		echo '<div class="gh-stagebar"><span class="x">Review copy: no emails are sent</span><a href="' . esc_url( home_url( '/review' ) ) . '">Guide</a><a href="' . esc_url( add_query_arg( 'staging-emails', 1, home_url( '/' ) ) ) . '">Emails</a><span>View as:</span>';
 		foreach ( $l as $k => $x ) {
 			echo '<a' . ( $k === $who ? ' class="on"' : '' ) . ' href="' . esc_url( gh_stage_link( $k, $x[1] ) ) . '">' . esc_html( $x[0] ) . '</a>';
