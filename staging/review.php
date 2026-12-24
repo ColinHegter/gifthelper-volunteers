@@ -43,17 +43,28 @@ add_action(
 		}
 		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ); // phpcs:ignore
 		$base = (string) wp_parse_url( home_url(), PHP_URL_PATH );
-		// Browsers block PDFs inside Playground's frame, so draw the real PDF on a page instead.
-		if ( preg_match( '#^/r/([a-z0-9]{4,12})/?$#i', substr( $path, strlen( $base ) ), $m ) && ! isset( $_GET['raw'] ) ) { // phpcs:ignore
-			status_header( 200 );
-			nocache_headers();
-			gh_stage_pdf( home_url( '/r/' . $m[1] . '?raw=1' ) );
-			exit;
-		}
-		if ( '/review' === rtrim( substr( $path, strlen( $base ) ), '/' ) ) {
+		if ( '/review' === rtrim( 0 === strpos( $path, $base ) ? substr( $path, strlen( $base ) ) : $path, '/' ) ) {
 			status_header( 200 );
 			nocache_headers();
 			gh_stage_review();
+			exit;
+		}
+	},
+	0
+);
+
+// Browsers block PDFs inside Playground's frame, so draw the real PDF on a page instead (before the plugin answers the link).
+add_action(
+	'init',
+	function () {
+		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ); // phpcs:ignore
+		$base = (string) wp_parse_url( home_url(), PHP_URL_PATH );
+		if ( 0 === strpos( $path, $base ) ) {
+			$path = substr( $path, strlen( $base ) );
+		}
+		if ( ! isset( $_GET['raw'] ) && preg_match( '#^/r/([a-z0-9]{4,12})/?$#i', $path, $m ) ) { // phpcs:ignore
+			nocache_headers();
+			gh_stage_pdf( home_url( '/r/' . $m[1] . '?raw=1' ) );
 			exit;
 		}
 	},
@@ -81,7 +92,7 @@ function gh_stage_pdf( $url ) {
 	})();
 	</script>
 	<?php
-	wp_footer();
+	gh_stage_bar();
 	echo '</body></html>';
 }
 
@@ -177,9 +188,7 @@ function gh_stage_review() {
 }
 
 // The bar on every page, so nobody mistakes this for the real site.
-add_action(
-	'wp_footer',
-	function () {
+function gh_stage_bar() {
 		if ( is_admin() ) {
 			return;
 		}
@@ -192,6 +201,5 @@ add_action(
 			echo '<a' . ( $k === $who ? ' class="on"' : '' ) . ' href="' . esc_url( gh_stage_link( $k, $x[1] ) ) . '">' . esc_html( $x[0] ) . '</a>';
 		}
 		echo '</div>';
-	},
-	100
-);
+}
+add_action( 'wp_footer', 'gh_stage_bar', 100 );
