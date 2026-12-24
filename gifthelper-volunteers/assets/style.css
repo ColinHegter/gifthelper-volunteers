@@ -644,3 +644,4 @@ html:has(.gh-page--full) { scroll-behavior: smooth; }
 .gh-pcard__offer p { margin: 0; font-size: 1.1rem; line-height: 1.3; }
 .gh-form [hidden] { display: none !important; }
 @media (max-width: 700px) { .gh-pbadges__row { grid-template-columns: repeat(2, 1fr); } }
+.gh-page .gh-pbadges .gh-section-lead, .gh-page .gh-about--plain .gh-section-lead { margin: 12px auto 28px; text-align: center; }

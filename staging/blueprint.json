@@ -5,7 +5,7 @@
 		"description": "A private test copy of gifthelper.co.za version 2 with sample clubs, events and volunteers. Emails are kept, not sent.",
 		"author": "ColinHegter"
 	},
-	"landingPage": "/",
+	"landingPage": "/partners",
 	"preferredVersions": { "php": "8.3", "wp": "latest" },
 	"features": { "networking": true },
 	"login": true,
