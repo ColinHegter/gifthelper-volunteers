@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 // One-click sign-in must never work on a real website: only in WordPress Playground or on a local test copy.
 $gh_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-if ( 'playground.wordpress.net' !== $gh_host && '127.0.0.1' !== $gh_host && 'localhost' !== $gh_host ) {
+if ( ! in_array( $gh_host, array( 'playground.wordpress.net', 'wpsandbox.wordpress.net', '127.0.0.1', 'localhost' ), true ) ) {
 	return;
 }
 
