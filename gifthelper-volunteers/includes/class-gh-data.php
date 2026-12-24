@@ -12,7 +12,7 @@ class GH_Data {
 	/* ------------------------------------------------------------------ */
 
 	private static function select() {
-		return 'SELECT s.*, p.email, p.first_name, p.last_name, p.phone, p.age_group, p.gender, p.contact_pref, p.contact_clubs FROM '
+		return 'SELECT s.*, p.email, p.first_name, p.last_name, p.phone, p.age_group, p.gender, p.contact_pref, p.contact_clubs, (SELECT MAX(b.badge_no) FROM ' . GH_Install::t( 'signups' ) . ' b WHERE b.person_id = p.id) AS events_helped FROM '
 			. GH_Install::t( 'signups' ) . ' s JOIN ' . GH_Install::t( 'people' ) . ' p ON p.id = s.person_id';
 	}
 
@@ -24,6 +24,8 @@ class GH_Data {
 		$r['status']      = 'inactive' === $r['status'] ? 'inactive' : 'active';
 		$r['confirmed']   = empty( $r['confirmed'] ) ? 0 : 1;
 		$r['review_flag'] = empty( $r['review_flag'] ) ? 0 : 1;
+		$r['attended']    = isset( $r['attended'] ) ? (int) $r['attended'] : null; // null = the club hasn't said yet.
+		$r['badge_no']    = (int) $r['badge_no'];
 		$a                = json_decode( (string) $r['answers'], true );
 		$r['answers']     = is_array( $a ) ? $a : array();
 		$r['avail_a']     = array();
@@ -242,7 +244,7 @@ class GH_Data {
 		$like = '%' . $wpdb->esc_like( (string) $search ) . '%';
 		return (array) $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT p.*, (SELECT COUNT(*) FROM ' . GH_Install::t( 'signups' ) . ' s WHERE s.person_id = p.id) AS signups FROM ' . GH_Install::t( 'people' ) // phpcs:ignore
+				'SELECT p.*, (SELECT COUNT(*) FROM ' . GH_Install::t( 'signups' ) . ' s WHERE s.person_id = p.id) AS signups, (SELECT MAX(b.badge_no) FROM ' . GH_Install::t( 'signups' ) . ' b WHERE b.person_id = p.id) AS events_helped FROM ' . GH_Install::t( 'people' ) // phpcs:ignore
 				. " p WHERE p.email LIKE %s OR p.phone LIKE %s OR CONCAT(p.first_name, ' ', p.last_name) LIKE %s ORDER BY p.last_name, p.first_name LIMIT 50",
 				$like,
 				$like,
@@ -606,19 +608,60 @@ class GH_Data {
 	}
 
 	/**
-	 * Volunteers who helped: active, confirmed, booked for at least one shift that has finished.
+	 * People the club must mark as "Helped" or "Didn't come": active, and booked or available for a shift
+	 * that has finished (someone who was never booked may still have come). Booked people first, then by surname.
+	 */
+	public static function attendance_list( array $e ) {
+		$out = array();
+		foreach ( self::query( $e ) as $r ) {
+			$r['was_booked'] = (bool) self::helped( $e, $r );
+			$offered         = array_filter( $r['avail_a'], function ( $sid ) use ( $e ) {
+				return isset( $e['shifts'][ $sid ] ) && $e['shifts'][ $sid ]['past'];
+			} );
+			if ( $r['was_booked'] || $offered || null !== $r['attended'] || $r['thanked_at'] ) {
+				$out[] = $r;
+			}
+		}
+		usort( $out, function ( $a, $b ) {
+			return ( $b['was_booked'] - $a['was_booked'] ) ?: strcasecmp( $a['last_name'] . ' ' . $a['first_name'], $b['last_name'] . ' ' . $b['first_name'] );
+		} );
+		return $out;
+	}
+
+	/**
+	 * Saves who helped. People who have been thanked are locked: their badge has gone out.
+	 *
+	 * @param array $marks [ signup_id => '1' (helped) | '0' (didn't come) | '' (not known yet) ].
+	 */
+	public static function save_attendance( array $e, array $marks ) {
+		global $wpdb;
+		foreach ( self::attendance_list( $e ) as $r ) {
+			if ( $r['thanked_at'] || ! isset( $marks[ $r['id'] ] ) || ! is_scalar( $marks[ $r['id'] ] ) ) {
+				continue;
+			}
+			$m   = (string) $marks[ $r['id'] ];
+			$new = '1' === $m ? 1 : ( '0' === $m ? 0 : null );
+			if ( $new !== $r['attended'] ) {
+				$wpdb->update( GH_Install::t( 'signups' ), array( 'attended' => $new ), array( 'id' => $r['id'] ) );
+			}
+		}
+	}
+
+	/**
+	 * Volunteers the club has marked as "Helped".
 	 *
 	 * @param bool $unsent Only those not thanked yet.
 	 */
 	public static function thank_list( array $e, $unsent = true ) {
-		return array_values( array_filter( self::query( $e, array( 'confirm' => 'confirmed' ) ), function ( $r ) use ( $e, $unsent ) {
-			return self::helped( $e, $r ) && ( ! $unsent || empty( $r['thanked_at'] ) );
+		return array_values( array_filter( self::attendance_list( $e ), function ( $r ) use ( $unsent ) {
+			return 1 === $r['attended'] && ( ! $unsent || empty( $r['thanked_at'] ) );
 		} ) );
 	}
 
+	/** Records that the thank-you went out, and awards the badge that was in it. */
 	public static function mark_thanked( array $r ) {
 		global $wpdb;
-		$wpdb->update( GH_Install::t( 'signups' ), array( 'thanked_at' => current_time( 'mysql' ) ), array( 'id' => (int) $r['id'] ) );
+		$wpdb->update( GH_Install::t( 'signups' ), array( 'thanked_at' => current_time( 'mysql' ), 'badge_no' => GH_Badges::number_for( $r ) ), array( 'id' => (int) $r['id'] ) );
 	}
 
 	/* ------------------------------------------------------------------ */

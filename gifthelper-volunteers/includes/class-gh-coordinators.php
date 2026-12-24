@@ -120,6 +120,7 @@ class GH_Coordinators {
 			}
 			if ( 'thankspreview' === self::view() && self::$event ) {
 				$list = GH_Data::thank_list( self::$event, false );
+				$list = $list ? $list : GH_Data::attendance_list( self::$event );
 				$r    = $list ? $list[0] : array( 'id' => 0, 'person_id' => 0, 'first_name' => 'Sam', 'email' => 'volunteer@example.com', 'slots_a' => array(), 'contact_pref' => 'any' );
 				list( $subj, $html ) = GH_Mailer::build_thanks( self::$event, $r );
 				header( 'Content-Type: text/html; charset=UTF-8' );
@@ -283,6 +284,8 @@ class GH_Coordinators {
 			case 'thanks_save':
 			case 'thanks_test':
 			case 'thanks_send':
+				// Every button on this tab saves who helped as well as the draft.
+				GH_Data::save_attendance( $e, isset( $in['attended'] ) && is_array( $in['attended'] ) ? $in['attended'] : array() );
 				$draft = array(
 					'subject' => mb_substr( trim( sanitize_text_field( (string) ( $in['subject'] ?? '' ) ) ), 0, 200 ),
 					'body'    => mb_substr( trim( sanitize_textarea_field( (string) ( $in['body'] ?? '' ) ) ), 0, 6000 ),
@@ -299,7 +302,14 @@ class GH_Coordinators {
 				if ( preg_match( '/\[[^\]]{3,}\]/', $draft['subject'] . ' ' . $draft['body'] ) ) {
 					self::done( array( 'gh_msg' => 'thanksbrackets', 'view' => 'thanks' ) );
 				}
+				// Badges are only earned once the whole event is over.
+				if ( 'thanks_send' === $action && ! $e['over'] ) {
+					self::done( array( 'gh_msg' => 'thanksearly', 'view' => 'thanks' ) );
+				}
 				$list = GH_Data::thank_list( $e, 'thanks_send' === $action );
+				if ( ! $list && 'thanks_test' === $action ) {
+					$list = GH_Data::attendance_list( $e ); // Nobody marked yet: use the first volunteer as the example.
+				}
 				if ( ! $list ) {
 					self::done( array( 'gh_msg' => 'thanksnone', 'view' => 'thanks' ) );
 				}

@@ -316,7 +316,7 @@ include GH_DIR . 'templates/parts/head.php';
 
 				<aside class="gh-privacy" aria-labelledby="gh-privacy-title">
 					<h3 id="gh-privacy-title">🔒 Your privacy matters</h3>
-					<p>We collect your details only to organise volunteers for this event. The <?php echo esc_html( $club['name'] ); ?> is responsible for them. They are stored securely, seen only by the club's volunteer coordinators and the Rotary District 9370 Gift Helper administrators, and are never sold or shared with anyone else, in line with the Protection of Personal Information Act (POPIA). We'll only tell you about other events if you chose that above. To see, change or delete your details at any time, reply to any email from us or write to <a href="mailto:<?php echo esc_attr( GH_Config::get( 'admin_email' ) ); ?>"><?php echo esc_html( GH_Config::get( 'admin_email' ) ); ?></a>.</p>
+					<p>We collect your details only to organise volunteers for this event. The <?php echo esc_html( $club['name'] ); ?> is responsible for them. They are stored securely, seen only by the club's volunteer coordinators and the Rotary District 9370 Gift Helper administrators, and are never sold or shared with anyone else, in line with the Protection of Personal Information Act (POPIA). After the event the club records whether you helped, so that we can thank you and count your volunteer badges. We'll only tell you about other events if you chose that above. To see, change or delete your details at any time, reply to any email from us or write to <a href="mailto:<?php echo esc_attr( GH_Config::get( 'admin_email' ) ); ?>"><?php echo esc_html( GH_Config::get( 'admin_email' ) ); ?></a>.</p>
 				</aside>
 			</div>
 		</div>

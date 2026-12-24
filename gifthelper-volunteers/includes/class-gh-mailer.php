@@ -218,6 +218,9 @@ class GH_Mailer {
 		foreach ( self::by_date( $e, GH_Data::helped( $e, $r ) ) as $date => $list ) {
 			$lines[] = '- ' . $date . ': ' . implode( ', ', $list );
 		}
+		if ( ! $lines ) {
+			$lines[] = '- ' . $e['title']; // Helped without being booked, so the shifts aren't known.
+		}
 		return strtr(
 			(string) $text,
 			array(
@@ -237,6 +240,9 @@ class GH_Mailer {
 		$text    = self::fill( $draft['body'], $e, $r );
 		$html    = GH_Config::paras( $text );
 		$html    = str_replace( '<p>', '<p style="margin:0 0 16px;">', $html );
+		$n       = GH_Badges::number_for( $r );
+		$html    = self::badge_top( $n ) . $html . self::badge_ahead( $n );
+		$text    = GH_Badges::headline( $n ) . "\n\n" . $text . "\n\n" . GH_Badges::next_line( $n );
 		// People who were never asked about future events get the question, with Yes and No buttons.
 		$pref = isset( $r['contact_pref'] ) ? $r['contact_pref'] : '';
 		if ( in_array( $pref, array( '', 'asked' ), true ) && ! empty( $r['person_id'] ) ) {
@@ -245,7 +251,7 @@ class GH_Mailer {
 				return add_query_arg( array( 'gh' => 'optin', 'p' => (int) $person['id'], 't' => GH_Data::unsub_token( $person ), 'c' => $c ), home_url( '/' ) );
 			};
 			$html .= self::box(
-				'<strong style="color:' . self::BLUE . ';">Would you like to hear about future events that need volunteers?</strong><br>We\'ll only email you if you say yes.<br>'
+				'<strong style="color:' . self::BLUE . ';">' . ( $n < GH_Badges::TOP ? 'Keep collecting badges: may we tell you about future events that need volunteers?' : 'May we tell you about future events that need volunteers?' ) . '</strong><br>We\'ll only email you if you say yes, and you can change your mind at any time.<br>'
 				. '<a href="' . esc_url( $link( 'club' ) ) . '" style="display:inline-block;margin:10px 8px 0 0;background:' . self::GOLD . ';color:#17334f;text-decoration:none;font-weight:bold;padding:9px 16px;border-radius:999px;">Yes – ' . esc_html( $e['club']['name'] ) . ' events</a>'
 				. '<a href="' . esc_url( $link( 'any' ) ) . '" style="display:inline-block;margin:10px 8px 0 0;background:' . self::BLUE . ';color:#ffffff;text-decoration:none;font-weight:bold;padding:9px 16px;border-radius:999px;">Yes – any Rotary event</a>',
 				'#eef4ff',
@@ -254,6 +260,23 @@ class GH_Mailer {
 			$text .= "\n\nWould you like to hear about future events that need volunteers? We'll only email you if you say yes.\nYes – {$e['club']['name']} events: " . $link( 'club' ) . "\nYes – any Rotary event: " . $link( 'any' ) . "\n";
 		}
 		return array( $subject, self::layout( $subject, $html, $e['club']['logo'], $e['club']['name'] ), $text );
+	}
+
+	/** The badge at the top of the thank-you email. */
+	private static function badge_top( $n ) {
+		return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e6effb;border-radius:10px;margin:0 0 24px;"><tr><td align="center" style="padding:24px 20px 20px;">'
+			. '<img src="' . esc_url( GH_Badges::image( $n ) ) . '" width="230" alt="' . esc_attr( GH_Badges::name( $n ) ) . ' badge" style="display:block;width:230px;max-width:100%;height:auto;border:0;margin:0 auto 14px;">'
+			. '<h1 style="margin:0;font-size:25px;line-height:1.25;color:' . self::BLUE . ';">' . esc_html( GH_Badges::headline( $n ) ) . '</h1></td></tr></table>';
+	}
+
+	/** The line about the next badge, with the badges still to come. */
+	private static function badge_ahead( $n ) {
+		$cells = '';
+		foreach ( GH_Badges::ahead( $n ) as $x ) {
+			$cells .= '<td align="center" style="padding:0 8px;font-size:14px;line-height:1.4;color:#4a5570;"><img src="' . esc_url( GH_Badges::image( $x ) ) . '" width="105" alt="' . esc_attr( GH_Badges::name( $x ) ) . ' badge" style="display:block;width:105px;height:auto;border:0;margin:0 auto 4px;">' . (int) $x . ' events</td>';
+		}
+		return self::p( esc_html( GH_Badges::next_line( $n ) ) )
+			. ( $cells ? '<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 22px;"><tr>' . $cells . '</tr></table>' : '' );
 	}
 
 	public static function send_thanks( array $e, array $r, $to = '' ) {

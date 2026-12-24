@@ -46,7 +46,14 @@ When an event asks for T-shirt sizes, the coordinator area has a **T-shirts** ta
 
 ## Thank-you email
 
-Once a shift has finished, the **Thank volunteers** tab sends a thank-you to everyone confirmed for a finished shift, once each. The club edits the draft (placeholders `{first_name}`, `{shifts}`, `{event}`, `{club}`, `{contact_name}`), previews it and sends a test to itself first. It won't send while text in [square brackets] is left in.
+Once a shift has finished, the coordinator area shows the **Thank volunteers** tab. The club first marks each person as **Helped** or **Didn't come** (people who offered but weren't booked are listed too). When the whole event is over, the tab sends a thank-you to everyone marked Helped, once each. The club edits the draft (placeholders `{first_name}`, `{shifts}`, `{event}`, `{club}`, `{contact_name}`), previews it and sends a test to itself first. It won't send while text in [square brackets] is left in.
+
+## Volunteer badges
+
+- One badge for each event a person helps at: 1 Pixie, 2 Helping Hands, 3 Ribbon Ranger, 4 Gift Giver, 5 Star Bringer, 6 Lantern Keeper, 7 Trailblazer, 8 Joy Ringer, 9 Golden Heart, 10 Super Gifter. Several shifts at one event count once. After ten events the badge stays Super Gifter.
+- A badge is earned when the club has marked the person as **Helped**, the event is over, and the thank-you email has gone out. The email carries the badge and says what the next one is. The row is then locked.
+- Badges count across all clubs. Coordinators see the badge next to a volunteer's name (and in the Excel download) only if the volunteer agreed to hear about future events.
+- Code: `includes/class-gh-badges.php`; images in `assets/badges`. Stored on the sign-up: `attended` (empty = not marked) and `badge_no`.
 
 ## People and past events
 
@@ -70,6 +77,7 @@ All sent from `thankyou@gifthelper.co.za` through WP Mail SMTP (see the setup gu
 | Thank you for volunteering | volunteer | club / event contact |
 | New volunteer notice | event contact | District / volunteer |
 | You're confirmed | volunteer | club / event contact |
+| Thank you and badge, after the event | volunteers marked Helped | club / event contact |
 | Appeal for an event | past volunteers who said yes | club / event contact |
 | May we tell you about future events? | pre-v2 volunteers | District / District admin |
 | Event to approve | District admin email | District / requester |

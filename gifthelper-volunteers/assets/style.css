@@ -325,6 +325,12 @@ html:has(.gh-page--full) { scroll-behavior: smooth; }
 .gh-filter__check input { width: 18px; height: 18px; accent-color: var(--gh-blue); }
 .gh-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .gh-badge { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15em .6em; border-radius: 999px; background: #eef1f7; color: var(--gh-muted); white-space: nowrap; }
+.gh-vbadge { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-weight: 700; font-size: .85rem; line-height: 1.25; color: var(--gh-blue); }
+.gh-vbadge img { width: 36px; height: 36px; flex: none; }
+.gh-vbadge small { font-weight: 400; color: var(--gh-muted); }
+.gh-attend { display: flex; gap: 6px 18px; flex-wrap: wrap; }
+.gh-attend label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.gh-page .gh-attend input { width: 20px; height: 20px; margin: 0; accent-color: var(--gh-blue); }
 .gh-badge.is-ok { background: #e3f3e6; color: #1e6b2f; }
 .gh-badge.is-warn { background: #fff3d6; color: #7a4b00; }
 .gh-badge.is-red { background: #fdecef; color: var(--gh-red); }

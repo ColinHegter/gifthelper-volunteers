@@ -95,6 +95,7 @@ $gh_ready    = GH_Data::contact_ready( $e );
 						<?php if ( $r['review_flag'] ) : ?><span class="gh-badge is-red">Needs review</span><?php endif; ?>
 						<?php if ( 'under18' === $r['age_group'] ) : ?><span class="gh-badge is-blue">Under 18</span><?php endif; ?>
 					</div>
+					<?php echo GH_Badges::tag( $r ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts. ?>
 					<?php if ( '' !== (string) $r['notes'] ) : ?><small class="gh-muted">“<?php echo esc_html( $r['notes'] ); ?>”</small><?php endif; ?>
 				</td>
 				<td><a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $r['phone'] ) ); ?>"><?php echo esc_html( $r['phone'] ); ?></a><br><a href="mailto:<?php echo esc_attr( $r['email'] ); ?>"><?php echo esc_html( $r['email'] ); ?></a></td>

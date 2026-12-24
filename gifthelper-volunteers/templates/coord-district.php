@@ -200,7 +200,8 @@ endif;
 			<?php if ( ! $gh_people ) : ?><tr><td colspan="4">Nobody found.</td></tr><?php endif; ?>
 			<?php foreach ( $gh_people as $p ) : ?>
 				<tr>
-					<td><strong><?php echo esc_html( $p['first_name'] . ' ' . $p['last_name'] ); ?></strong><br><?php echo esc_html( $p['email'] ); ?> · <?php echo esc_html( $p['phone'] ); ?></td>
+					<td><strong><?php echo esc_html( $p['first_name'] . ' ' . $p['last_name'] ); ?></strong><br><?php echo esc_html( $p['email'] ); ?> · <?php echo esc_html( $p['phone'] ); ?>
+						<?php echo GH_Badges::visible( $p ) ? GH_Badges::tag( $p ) : ( $p['events_helped'] ? '<br><small class="gh-muted">Helped at ' . (int) $p['events_helped'] . ' event' . ( 1 === (int) $p['events_helped'] ? '' : 's' ) . ' (badge not shown: hasn\'t agreed to be contacted)</small>' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts. ?></td>
 					<td><?php echo esc_html( implode( ', ', array_filter( array_map( function ( $x ) { return $x[0] ? $x[0]['title'] . ' (' . $x[0]['club']['short'] . ')' : ''; }, GH_Data::person_events( $p['id'] ) ) ) ) ); ?></td>
 					<td><?php echo esc_html( array( 'any' => 'Any Rotary event', 'club' => 'Their clubs\' events', 'none' => 'No', 'asked' => 'Asked, no answer' )[ $p['contact_pref'] ] ?? 'Not asked' ); ?></td>
 					<td>

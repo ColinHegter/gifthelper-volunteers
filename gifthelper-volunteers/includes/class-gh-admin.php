@@ -119,7 +119,7 @@ class GH_Admin {
 		foreach ( $qs as $q ) {
 			$head[] = $q['label'];
 		}
-		$head = array_merge( $head, array( 'Available for', 'Confirmed shifts', 'Confirmation', 'Status', 'Notes', 'Coordinator notes', 'Signed up' ) );
+		$head = array_merge( $head, array( 'Available for', 'Confirmed shifts', 'Confirmation', 'Helped', 'Badge', 'Status', 'Notes', 'Coordinator notes', 'Signed up' ) );
 		$vols = array( $head );
 		foreach ( $rows as $r ) {
 			$line = array( $r['first_name'], $r['last_name'], $r['email'], $r['phone'], GH_Config::label( 'ages', $r['age_group'] ) );
@@ -135,6 +135,8 @@ class GH_Admin {
 					implode( "\n", array_map( $label, $r['avail_a'] ) ),
 					implode( "\n", array_map( $label, $r['slots_a'] ) ),
 					GH_Data::state_label( $r['confirm_state'] ),
+					null === $r['attended'] ? '' : ( $r['attended'] ? 'Yes' : 'No' ),
+					GH_Badges::visible( $r ) ? GH_Badges::name( $r['events_helped'] ) . ' (' . (int) $r['events_helped'] . ')' : '',
 					'inactive' === $r['status'] ? 'Inactive' : 'Active',
 					(string) $r['notes'],
 					(string) $r['coord_notes'],

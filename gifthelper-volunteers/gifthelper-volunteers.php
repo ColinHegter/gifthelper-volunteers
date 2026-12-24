@@ -23,6 +23,7 @@ require_once GH_DIR . 'includes/class-gh-config.php';
 require_once GH_DIR . 'includes/class-gh-install.php';
 require_once GH_DIR . 'includes/class-gh-events.php';
 require_once GH_DIR . 'includes/class-gh-data.php';
+require_once GH_DIR . 'includes/class-gh-badges.php';
 require_once GH_DIR . 'includes/class-gh-mailer.php';
 require_once GH_DIR . 'includes/class-gh-promo.php';
 require_once GH_DIR . 'includes/class-gh-form.php';

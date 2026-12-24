@@ -76,7 +76,7 @@ $days = function ( $from, $n ) {
 // Clubs.
 $wpdb->insert( $t( 'clubs' ), array( 'name' => 'Rotary Club of Kloof', 'slug' => 'kloof', 'logo_url' => $url . 'assets/logo-blue-gold.png', 'next_seq' => 3, 'created_at' => $now ) );
 $kloof = (int) $wpdb->insert_id;
-$wpdb->insert( $t( 'clubs' ), array( 'name' => 'Rotary Club of Hillcrest', 'slug' => 'hillcrest', 'logo_url' => $url . 'assets/district-logo.png', 'next_seq' => 2, 'created_at' => $now ) );
+$wpdb->insert( $t( 'clubs' ), array( 'name' => 'Rotary Club of Hillcrest', 'slug' => 'hillcrest', 'logo_url' => $url . 'assets/district-logo.png', 'next_seq' => 3, 'created_at' => $now ) );
 $hill = (int) $wpdb->insert_id;
 
 // 1. A finished event, to try the thank-you email: Christmas Gift Wrapping 2026.
@@ -137,6 +137,17 @@ $signup( $cm, $ann, array( $cm_s[0] ), array( $cm_s[0] ), false, array( 'tshirt'
 $signup( $cm, $gus, array( $cm_s[1], $cm_s[3] ), array(), false, array( 'tshirt' => 'L', 'emergency' => 'Mia Pillay 083 222 0000' ) );
 // Book sale.
 $signup( $bs, $fay, array( $bs_s[0] ), array(), false );
+
+// An earlier event that has been thanked, so some volunteers already have the Pixie badge.
+list( $fr, $fr_s ) = $make_event(
+	$hill, 'hillcrest2', 'Heritage Day Fun Run', 'Hillcrest', 'Hillcrest, KwaZulu-Natal', 'A 5 km fun run for the whole family.', '', 'rotary',
+	array( array( 'Marshal', '', array( '2026-09-24' ), array( array( '', '07:00', '11:00', 6 ) ) ) ),
+	array( 'gender' => 'off', 'notes' => 'optional' ), 'guardian', array( 'Pat Marshal', 'pat@example.com', '082 999 8888' )
+);
+foreach ( array( $dev, $fay, $eve2 ) as $p ) {
+	$signup( $fr, $p, array( $fr_s[0] ), array( $fr_s[0] ), true );
+}
+$wpdb->update( $t( 'signups' ), array( 'attended' => 1, 'thanked_at' => '2026-09-26 09:00:00', 'badge_no' => 1 ), array( 'event_id' => $fr ) );
 
 // A request waiting for approval, from a club that isn't on the site yet.
 $beach = gmdate( 'Y-m-d', strtotime( '+60 days' ) );
